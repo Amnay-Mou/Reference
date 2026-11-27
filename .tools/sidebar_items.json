@@ -1,0 +1,852 @@
+[
+  {
+    "tag": "SPAN",
+    "text": "A // Amnay all // Basic Plan",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "A // Amnay all // Basic Plan",
+    "href": null
+  },
+  {
+    "tag": "DIV",
+    "text": "A // Amnay all // Basic Plan",
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Start Premium Trial",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Dashboard",
+    "href": "/app/amnay-all"
+  },
+  {
+    "tag": "A",
+    "text": "Dashboard",
+    "href": "/app/amnay-all"
+  },
+  {
+    "tag": "LI",
+    "text": "Contacts",
+    "href": "/app/amnay-all/contacts"
+  },
+  {
+    "tag": "A",
+    "text": "Contacts",
+    "href": "/app/amnay-all/contacts"
+  },
+  {
+    "tag": "LI",
+    "text": "Sales & Invoices // Clients & Prospects // Quotation & Estimates // Proforma Invoices // Invoices // Payment Receipts // Sales Orders // Delivery Challans // Credit Notes",
+    "href": "/app/amnay-all/clients"
+  },
+  {
+    "tag": "DIV",
+    "text": "Sales & Invoices",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Clients & Prospects",
+    "href": "/app/amnay-all/clients"
+  },
+  {
+    "tag": "A",
+    "text": "Clients & Prospects",
+    "href": "/app/amnay-all/clients"
+  },
+  {
+    "tag": "LI",
+    "text": "Quotation & Estimates",
+    "href": "/app/amnay-all/quotations"
+  },
+  {
+    "tag": "A",
+    "text": "Quotation & Estimates",
+    "href": "/app/amnay-all/quotations"
+  },
+  {
+    "tag": "LI",
+    "text": "Proforma Invoices",
+    "href": "/app/amnay-all/proforma-invoices"
+  },
+  {
+    "tag": "A",
+    "text": "Proforma Invoices",
+    "href": "/app/amnay-all/proforma-invoices"
+  },
+  {
+    "tag": "LI",
+    "text": "Invoices",
+    "href": "/app/amnay-all/invoices"
+  },
+  {
+    "tag": "A",
+    "text": "Invoices",
+    "href": "/app/amnay-all/invoices"
+  },
+  {
+    "tag": "LI",
+    "text": "Payment Receipts",
+    "href": "/app/amnay-all/payment-receipts"
+  },
+  {
+    "tag": "A",
+    "text": "Payment Receipts",
+    "href": "/app/amnay-all/payment-receipts"
+  },
+  {
+    "tag": "LI",
+    "text": "Sales Orders",
+    "href": "/app/amnay-all/sales-orders"
+  },
+  {
+    "tag": "A",
+    "text": "Sales Orders",
+    "href": "/app/amnay-all/sales-orders"
+  },
+  {
+    "tag": "LI",
+    "text": "Delivery Challans",
+    "href": "/app/amnay-all/delivery-challans"
+  },
+  {
+    "tag": "A",
+    "text": "Delivery Challans",
+    "href": "/app/amnay-all/delivery-challans"
+  },
+  {
+    "tag": "LI",
+    "text": "Credit Notes",
+    "href": "/app/amnay-all/credit-notes"
+  },
+  {
+    "tag": "A",
+    "text": "Credit Notes",
+    "href": "/app/amnay-all/credit-notes"
+  },
+  {
+    "tag": "LI",
+    "text": "Purchases & Expenses // Vendor Leads // Vendors & Suppliers // Purchases & Expenses // Payout Receipts // Purchase Orders // Debit Notes // Hire The Best Vendors",
+    "href": "/app/amnay-all/vendor-leads?direct=true"
+  },
+  {
+    "tag": "DIV",
+    "text": "Purchases & Expenses",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Vendor Leads",
+    "href": "/app/amnay-all/vendor-leads?direct=true"
+  },
+  {
+    "tag": "A",
+    "text": "Vendor Leads",
+    "href": "/app/amnay-all/vendor-leads?direct=true"
+  },
+  {
+    "tag": "LI",
+    "text": "Vendors & Suppliers",
+    "href": "/app/amnay-all/vendors?direct=true"
+  },
+  {
+    "tag": "A",
+    "text": "Vendors & Suppliers",
+    "href": "/app/amnay-all/vendors?direct=true"
+  },
+  {
+    "tag": "LI",
+    "text": "Purchases & Expenses",
+    "href": "/app/amnay-all/expenditures"
+  },
+  {
+    "tag": "A",
+    "text": "Purchases & Expenses",
+    "href": "/app/amnay-all/expenditures"
+  },
+  {
+    "tag": "LI",
+    "text": "Payout Receipts",
+    "href": "/app/amnay-all/payout-receipts"
+  },
+  {
+    "tag": "A",
+    "text": "Payout Receipts",
+    "href": "/app/amnay-all/payout-receipts"
+  },
+  {
+    "tag": "LI",
+    "text": "Purchase Orders",
+    "href": "/app/amnay-all/purchase-orders"
+  },
+  {
+    "tag": "A",
+    "text": "Purchase Orders",
+    "href": "/app/amnay-all/purchase-orders"
+  },
+  {
+    "tag": "LI",
+    "text": "Debit Notes",
+    "href": "/app/amnay-all/debit-notes"
+  },
+  {
+    "tag": "A",
+    "text": "Debit Notes",
+    "href": "/app/amnay-all/debit-notes"
+  },
+  {
+    "tag": "LI",
+    "text": "Hire The Best Vendors",
+    "href": "/hire"
+  },
+  {
+    "tag": "A",
+    "text": "Hire The Best Vendors",
+    "href": "/hire"
+  },
+  {
+    "tag": "DIV",
+    "text": "Hire The Best Vendors",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Accounting // Account Groups // Chart of Accounts // Voucher Books // Balance Sheet // Trial Balance // Profit & Loss // Income Statement // All Ledgers Master Report // Day Book // Cash Flow Statement",
+    "href": "/app/amnay-all/accounts/account-groups"
+  },
+  {
+    "tag": "DIV",
+    "text": "Accounting",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Account Groups",
+    "href": "/app/amnay-all/accounts/account-groups"
+  },
+  {
+    "tag": "A",
+    "text": "Account Groups",
+    "href": "/app/amnay-all/accounts/account-groups"
+  },
+  {
+    "tag": "LI",
+    "text": "Chart of Accounts",
+    "href": "/app/amnay-all/accounts/ledgers"
+  },
+  {
+    "tag": "A",
+    "text": "Chart of Accounts",
+    "href": "/app/amnay-all/accounts/ledgers"
+  },
+  {
+    "tag": "LI",
+    "text": "Voucher Books",
+    "href": "/app/amnay-all/accounts/voucher"
+  },
+  {
+    "tag": "A",
+    "text": "Voucher Books",
+    "href": "/app/amnay-all/accounts/voucher"
+  },
+  {
+    "tag": "LI",
+    "text": "Balance Sheet",
+    "href": "/app/amnay-all/reports/balancesheet"
+  },
+  {
+    "tag": "A",
+    "text": "Balance Sheet",
+    "href": "/app/amnay-all/reports/balancesheet"
+  },
+  {
+    "tag": "LI",
+    "text": "Trial Balance",
+    "href": "/app/amnay-all/reports/trialbalance"
+  },
+  {
+    "tag": "A",
+    "text": "Trial Balance",
+    "href": "/app/amnay-all/reports/trialbalance"
+  },
+  {
+    "tag": "LI",
+    "text": "Profit & Loss",
+    "href": "/app/amnay-all/reports/pl"
+  },
+  {
+    "tag": "A",
+    "text": "Profit & Loss",
+    "href": "/app/amnay-all/reports/pl"
+  },
+  {
+    "tag": "LI",
+    "text": "Income Statement",
+    "href": "/app/amnay-all/reports/incomestatement"
+  },
+  {
+    "tag": "A",
+    "text": "Income Statement",
+    "href": "/app/amnay-all/reports/incomestatement"
+  },
+  {
+    "tag": "LI",
+    "text": "All Ledgers Master Report",
+    "href": "/app/amnay-all/reports/all-ledgers"
+  },
+  {
+    "tag": "A",
+    "text": "All Ledgers Master Report",
+    "href": "/app/amnay-all/reports/all-ledgers"
+  },
+  {
+    "tag": "LI",
+    "text": "Day Book",
+    "href": "/app/amnay-all/reports/daybook"
+  },
+  {
+    "tag": "A",
+    "text": "Day Book",
+    "href": "/app/amnay-all/reports/daybook"
+  },
+  {
+    "tag": "LI",
+    "text": "Cash Flow Statement",
+    "href": "/app/amnay-all/reports/cashflowstatement"
+  },
+  {
+    "tag": "A",
+    "text": "Cash Flow Statement",
+    "href": "/app/amnay-all/reports/cashflowstatement"
+  },
+  {
+    "tag": "LI",
+    "text": "Sales CRM & Leads // All Pipelines // Forms // All Leads // All Meetings // Leads Summary // Team Sales Report // Client Performance Report // Lead Source Report",
+    "href": "/app/amnay-all/leads/pipelines"
+  },
+  {
+    "tag": "DIV",
+    "text": "Sales CRM & Leads",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "All Pipelines",
+    "href": "/app/amnay-all/leads/pipelines"
+  },
+  {
+    "tag": "A",
+    "text": "All Pipelines",
+    "href": "/app/amnay-all/leads/pipelines"
+  },
+  {
+    "tag": "LI",
+    "text": "Forms",
+    "href": "/app/amnay-all/leads/forms"
+  },
+  {
+    "tag": "A",
+    "text": "Forms",
+    "href": "/app/amnay-all/leads/forms"
+  },
+  {
+    "tag": "LI",
+    "text": "All Leads",
+    "href": "/app/amnay-all/leads"
+  },
+  {
+    "tag": "A",
+    "text": "All Leads",
+    "href": "/app/amnay-all/leads"
+  },
+  {
+    "tag": "LI",
+    "text": "All Meetings",
+    "href": "/app/amnay-all/leads/meetings"
+  },
+  {
+    "tag": "A",
+    "text": "All Meetings",
+    "href": "/app/amnay-all/leads/meetings"
+  },
+  {
+    "tag": "LI",
+    "text": "Leads Summary",
+    "href": "/app/amnay-all/leads/pipelines?view=SUMMARY"
+  },
+  {
+    "tag": "A",
+    "text": "Leads Summary",
+    "href": "/app/amnay-all/leads/pipelines?view=SUMMARY"
+  },
+  {
+    "tag": "LI",
+    "text": "Team Sales Report",
+    "href": "/app/amnay-all/leads/pipelines?view=TEAMSALESREPORT"
+  },
+  {
+    "tag": "A",
+    "text": "Team Sales Report",
+    "href": "/app/amnay-all/leads/pipelines?view=TEAMSALESREPORT"
+  },
+  {
+    "tag": "LI",
+    "text": "Client Performance Report",
+    "href": "/app/amnay-all/leads/pipelines?view=CLIENTPERFORMANCE"
+  },
+  {
+    "tag": "A",
+    "text": "Client Performance Report",
+    "href": "/app/amnay-all/leads/pipelines?view=CLIENTPERFORMANCE"
+  },
+  {
+    "tag": "LI",
+    "text": "Lead Source Report",
+    "href": "/app/amnay-all/leads/pipelines?view=SOURCEREPORT"
+  },
+  {
+    "tag": "A",
+    "text": "Lead Source Report",
+    "href": "/app/amnay-all/leads/pipelines?view=SOURCEREPORT"
+  },
+  {
+    "tag": "LI",
+    "text": "Marketing CRM // Email Templates // WhatsApp Templates",
+    "href": "/app/amnay-all/message-templates/email"
+  },
+  {
+    "tag": "DIV",
+    "text": "Marketing CRM",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Email Templates",
+    "href": "/app/amnay-all/message-templates/email"
+  },
+  {
+    "tag": "A",
+    "text": "Email Templates",
+    "href": "/app/amnay-all/message-templates/email"
+  },
+  {
+    "tag": "LI",
+    "text": "WhatsApp Templates",
+    "href": "/app/amnay-all/message-templates/whatsapp"
+  },
+  {
+    "tag": "A",
+    "text": "WhatsApp Templates",
+    "href": "/app/amnay-all/message-templates/whatsapp"
+  },
+  {
+    "tag": "LI",
+    "text": "Products & Inventory // All Items // Warehouses // Product-wise P&L // Stock Value Report // Batch Expiry Report // Party Transactions Report // All Transactions Report // Stock Status Report // Unsold Inventory Report",
+    "href": "/app/amnay-all/inventory"
+  },
+  {
+    "tag": "DIV",
+    "text": "Products & Inventory",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "All Items",
+    "href": "/app/amnay-all/inventory"
+  },
+  {
+    "tag": "A",
+    "text": "All Items",
+    "href": "/app/amnay-all/inventory"
+  },
+  {
+    "tag": "LI",
+    "text": "Warehouses",
+    "href": "/app/amnay-all/inventory/warehouses"
+  },
+  {
+    "tag": "A",
+    "text": "Warehouses",
+    "href": "/app/amnay-all/inventory/warehouses"
+  },
+  {
+    "tag": "LI",
+    "text": "Product-wise P&L",
+    "href": "/app/amnay-all/reports/inventory/sales"
+  },
+  {
+    "tag": "A",
+    "text": "Product-wise P&L",
+    "href": "/app/amnay-all/reports/inventory/sales"
+  },
+  {
+    "tag": "LI",
+    "text": "Stock Value Report",
+    "href": "/app/amnay-all/reports/inventory/valuation"
+  },
+  {
+    "tag": "A",
+    "text": "Stock Value Report",
+    "href": "/app/amnay-all/reports/inventory/valuation"
+  },
+  {
+    "tag": "LI",
+    "text": "Batch Expiry Report",
+    "href": "/app/amnay-all/reports/inventory/batchwiseexpiry"
+  },
+  {
+    "tag": "A",
+    "text": "Batch Expiry Report",
+    "href": "/app/amnay-all/reports/inventory/batchwiseexpiry"
+  },
+  {
+    "tag": "LI",
+    "text": "Party Transactions Report",
+    "href": "/app/amnay-all/reports/inventory/party-transactions"
+  },
+  {
+    "tag": "A",
+    "text": "Party Transactions Report",
+    "href": "/app/amnay-all/reports/inventory/party-transactions"
+  },
+  {
+    "tag": "LI",
+    "text": "All Transactions Report",
+    "href": "/app/amnay-all/reports/inventory/inventory-transactions"
+  },
+  {
+    "tag": "A",
+    "text": "All Transactions Report",
+    "href": "/app/amnay-all/reports/inventory/inventory-transactions"
+  },
+  {
+    "tag": "LI",
+    "text": "Stock Status Report",
+    "href": "/app/amnay-all/reports/inventory/stockstatus"
+  },
+  {
+    "tag": "A",
+    "text": "Stock Status Report",
+    "href": "/app/amnay-all/reports/inventory/stockstatus"
+  },
+  {
+    "tag": "LI",
+    "text": "Unsold Inventory Report",
+    "href": "/app/amnay-all/reports/inventory/unsold-inventory"
+  },
+  {
+    "tag": "A",
+    "text": "Unsold Inventory Report",
+    "href": "/app/amnay-all/reports/inventory/unsold-inventory"
+  },
+  {
+    "tag": "LI",
+    "text": "Reports // Custom Reports // Reports",
+    "href": "/app/amnay-all/custom-reports"
+  },
+  {
+    "tag": "DIV",
+    "text": "Reports",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Custom Reports",
+    "href": "/app/amnay-all/custom-reports"
+  },
+  {
+    "tag": "A",
+    "text": "Custom Reports",
+    "href": "/app/amnay-all/custom-reports"
+  },
+  {
+    "tag": "LI",
+    "text": "Reports",
+    "href": "/app/amnay-all/reports"
+  },
+  {
+    "tag": "A",
+    "text": "Reports",
+    "href": "/app/amnay-all/reports"
+  },
+  {
+    "tag": "LI",
+    "text": "Workflows & Automations // All Workflows // Vendor Workflows // Expense Workflows // Invoice Workflows // Quotation Workflows // Purchase Order Workflows // Proforma Invoice Workflows // Sales Order Workflows // Workflow Forms",
+    "href": "/app/amnay-all/workflows"
+  },
+  {
+    "tag": "DIV",
+    "text": "Workflows & Automations",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "All Workflows",
+    "href": "/app/amnay-all/workflows"
+  },
+  {
+    "tag": "A",
+    "text": "All Workflows",
+    "href": "/app/amnay-all/workflows"
+  },
+  {
+    "tag": "LI",
+    "text": "Vendor Workflows",
+    "href": "/app/amnay-all/workflows/vendors"
+  },
+  {
+    "tag": "A",
+    "text": "Vendor Workflows",
+    "href": "/app/amnay-all/workflows/vendors"
+  },
+  {
+    "tag": "LI",
+    "text": "Expense Workflows",
+    "href": "/app/amnay-all/workflows/expenditures"
+  },
+  {
+    "tag": "A",
+    "text": "Expense Workflows",
+    "href": "/app/amnay-all/workflows/expenditures"
+  },
+  {
+    "tag": "LI",
+    "text": "Invoice Workflows",
+    "href": "/app/amnay-all/workflows/invoices"
+  },
+  {
+    "tag": "A",
+    "text": "Invoice Workflows",
+    "href": "/app/amnay-all/workflows/invoices"
+  },
+  {
+    "tag": "LI",
+    "text": "Quotation Workflows",
+    "href": "/app/amnay-all/workflows/quotations"
+  },
+  {
+    "tag": "A",
+    "text": "Quotation Workflows",
+    "href": "/app/amnay-all/workflows/quotations"
+  },
+  {
+    "tag": "LI",
+    "text": "Purchase Order Workflows",
+    "href": "/app/amnay-all/workflows/purchase-orders"
+  },
+  {
+    "tag": "A",
+    "text": "Purchase Order Workflows",
+    "href": "/app/amnay-all/workflows/purchase-orders"
+  },
+  {
+    "tag": "LI",
+    "text": "Proforma Invoice Workflows",
+    "href": "/app/amnay-all/workflows/proforma-invoices"
+  },
+  {
+    "tag": "A",
+    "text": "Proforma Invoice Workflows",
+    "href": "/app/amnay-all/workflows/proforma-invoices"
+  },
+  {
+    "tag": "LI",
+    "text": "Sales Order Workflows",
+    "href": "/app/amnay-all/workflows/sales-orders"
+  },
+  {
+    "tag": "A",
+    "text": "Sales Order Workflows",
+    "href": "/app/amnay-all/workflows/sales-orders"
+  },
+  {
+    "tag": "LI",
+    "text": "Workflow Forms",
+    "href": "/app/amnay-all/workflows/forms"
+  },
+  {
+    "tag": "A",
+    "text": "Workflow Forms",
+    "href": "/app/amnay-all/workflows/forms"
+  },
+  {
+    "tag": "LI",
+    "text": "Banking & Payments // Payment Accounts // Bank Accounts // Employee Accounts // Bank Reconciliation",
+    "href": "/app/amnay-all/paymentaccounts"
+  },
+  {
+    "tag": "DIV",
+    "text": "Banking & Payments",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Payment Accounts",
+    "href": "/app/amnay-all/paymentaccounts"
+  },
+  {
+    "tag": "A",
+    "text": "Payment Accounts",
+    "href": "/app/amnay-all/paymentaccounts"
+  },
+  {
+    "tag": "LI",
+    "text": "Bank Accounts",
+    "href": "/app/amnay-all/paymentaccounts?accountType=BANK"
+  },
+  {
+    "tag": "A",
+    "text": "Bank Accounts",
+    "href": "/app/amnay-all/paymentaccounts?accountType=BANK"
+  },
+  {
+    "tag": "LI",
+    "text": "Employee Accounts",
+    "href": "/app/amnay-all/paymentaccounts?accountType=EMPLOYEE"
+  },
+  {
+    "tag": "A",
+    "text": "Employee Accounts",
+    "href": "/app/amnay-all/paymentaccounts?accountType=EMPLOYEE"
+  },
+  {
+    "tag": "LI",
+    "text": "Bank Reconciliation",
+    "href": "/app/amnay-all/account-statements"
+  },
+  {
+    "tag": "A",
+    "text": "Bank Reconciliation",
+    "href": "/app/amnay-all/account-statements"
+  },
+  {
+    "tag": "LI",
+    "text": "Payroll & HRMS",
+    "href": "/app/amnay-all/hrms-payroll"
+  },
+  {
+    "tag": "A",
+    "text": "Payroll & HRMS",
+    "href": "/app/amnay-all/hrms-payroll"
+  },
+  {
+    "tag": "LI",
+    "text": "Manage Team // Manage Users // Manage Team Roles",
+    "href": "/app/amnay-all/settings?activeMenuItem=USER_ROLES"
+  },
+  {
+    "tag": "DIV",
+    "text": "Manage Team",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Manage Users",
+    "href": "/app/amnay-all/settings?activeMenuItem=USER_ROLES"
+  },
+  {
+    "tag": "A",
+    "text": "Manage Users",
+    "href": "/app/amnay-all/settings?activeMenuItem=USER_ROLES"
+  },
+  {
+    "tag": "LI",
+    "text": "Manage Team Roles",
+    "href": "/app/amnay-all/settings?activeMenuItem=BUSINESS_ROLES"
+  },
+  {
+    "tag": "A",
+    "text": "Manage Team Roles",
+    "href": "/app/amnay-all/settings?activeMenuItem=BUSINESS_ROLES"
+  },
+  {
+    "tag": "LI",
+    "text": "Business Settings",
+    "href": "/app/amnay-all/settings"
+  },
+  {
+    "tag": "A",
+    "text": "Business Settings",
+    "href": "/app/amnay-all/settings"
+  },
+  {
+    "tag": "LI",
+    "text": "Integrations",
+    "href": "/app/amnay-all/settings?activeMenuItem=INTEGRATIONS"
+  },
+  {
+    "tag": "A",
+    "text": "Integrations",
+    "href": "/app/amnay-all/settings?activeMenuItem=INTEGRATIONS"
+  },
+  {
+    "tag": "LI",
+    "text": "Greetings",
+    "href": "/app/amnay-all/greetings"
+  },
+  {
+    "tag": "A",
+    "text": "Greetings",
+    "href": "/app/amnay-all/greetings"
+  },
+  {
+    "tag": "LI",
+    "text": "Profile // View Profile // Edit Profile // Manage Testimonials",
+    "href": "/amnay-all"
+  },
+  {
+    "tag": "DIV",
+    "text": "Profile",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "View Profile",
+    "href": "/amnay-all"
+  },
+  {
+    "tag": "A",
+    "text": "View Profile",
+    "href": "/amnay-all"
+  },
+  {
+    "tag": "DIV",
+    "text": "View Profile",
+    "href": null
+  },
+  {
+    "tag": "LI",
+    "text": "Edit Profile",
+    "href": "/app/amnay-all/profile"
+  },
+  {
+    "tag": "A",
+    "text": "Edit Profile",
+    "href": "/app/amnay-all/profile"
+  },
+  {
+    "tag": "LI",
+    "text": "Manage Testimonials",
+    "href": "/app/amnay-all/reviews"
+  },
+  {
+    "tag": "A",
+    "text": "Manage Testimonials",
+    "href": "/app/amnay-all/reviews"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "0/5 // Set up your business",
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Invite Team Members",
+    "href": null
+  }
+]

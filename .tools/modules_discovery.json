@@ -1,0 +1,168 @@
+{
+  "clients": {
+    "title": "Client Management",
+    "url": "https://www.refrens.com/app/amnay-all/clients",
+    "tableHeaders": [
+      "",
+      "Logo",
+      "Name",
+      "Select Clients/Prospects",
+      "Industry",
+      "Phone",
+      "Email",
+      "Country",
+      "Client Currency",
+      "Status",
+      "Last Communication Date"
+    ],
+    "primaryActions": [
+      "Add Client",
+      "Add Custom Fields",
+      "Add Secondary Email",
+      "Add Secondary Phone",
+      "Add GitHub Profile"
+    ],
+    "tabs": [],
+    "sampleLabels": [
+      "Contact Name",
+      "Role",
+      "Department",
+      "Mark as Primary",
+      "Last Name",
+      "Email",
+      "Phone",
+      "Country",
+      "Contact ID",
+      "PAN Number",
+      "Aadhaar Number",
+      "Passport Number",
+      "LinkedIn",
+      "X",
+      "Facebook",
+      "Instagram",
+      "State / Province",
+      "District",
+      "City/Town",
+      "Building"
+    ]
+  },
+  "quotations": {
+    "title": "Quotations - Amnay all",
+    "url": "https://www.refrens.com/app/amnay-all/quotations?fq=JTdCJTIyYmlsbFR5cGUlMjIlM0ElMjJRVU9UQVRJT04lMjIlN0Q%3D",
+    "tableHeaders": [
+      "",
+      "Expand Line Items",
+      "Relation",
+      "Document Type",
+      "Document No.",
+      "Date",
+      "Client / Vendor",
+      "Amount",
+      "Currency",
+      "Status"
+    ],
+    "primaryActions": [
+      "Create First Quotation"
+    ],
+    "tabs": [
+      "Details",
+      "Activity History"
+    ],
+    "sampleLabels": []
+  },
+  "expenditures": {
+    "title": "Purchases & Expenses Dashboard - Amnay all",
+    "url": "https://www.refrens.com/app/amnay-all/expenditures",
+    "tableHeaders": [
+      "",
+      "Expand Line Items",
+      "Relation",
+      "Document Type",
+      "Document No.",
+      "Date",
+      "Client / Vendor",
+      "Amount",
+      "Currency",
+      "Status"
+    ],
+    "primaryActions": [
+      "Create First Purchase",
+      "Bulk Upload Import many from Excel or CSV"
+    ],
+    "tabs": [
+      "Details",
+      "Activity History"
+    ],
+    "sampleLabels": []
+  },
+  "vendors": {
+    "title": "Vendors & Suppliers",
+    "url": "https://www.refrens.com/app/amnay-all/vendors?direct=true",
+    "tableHeaders": [
+      "",
+      "Logo",
+      "Name",
+      "Industry",
+      "Phone",
+      "Email",
+      "Country",
+      "Vendor Currency",
+      "Status",
+      "Last Communication Date"
+    ],
+    "primaryActions": [
+      "Add Vendor",
+      "Add Custom Fields",
+      "Add Secondary Email",
+      "Add Secondary Phone",
+      "Add GitHub Profile"
+    ],
+    "tabs": [],
+    "sampleLabels": [
+      "Contact Name",
+      "Role",
+      "Department",
+      "Mark as Primary",
+      "Last Name",
+      "Email",
+      "Phone",
+      "Country",
+      "Contact ID",
+      "PAN Number",
+      "Aadhaar Number",
+      "Passport Number",
+      "LinkedIn",
+      "X",
+      "Facebook",
+      "Instagram",
+      "State / Province",
+      "District",
+      "City/Town",
+      "Building"
+    ]
+  },
+  "inventory": {
+    "title": "Inventory Management",
+    "url": "https://www.refrens.com/app/amnay-all/inventory",
+    "tableHeaders": [],
+    "primaryActions": [],
+    "tabs": [],
+    "sampleLabels": []
+  },
+  "accounting_chart": {
+    "title": "Accounts",
+    "url": "https://www.refrens.com/app/amnay-all/accounts/ledgers",
+    "tableHeaders": [],
+    "primaryActions": [],
+    "tabs": [],
+    "sampleLabels": []
+  },
+  "settings": {
+    "title": "Refrens",
+    "url": "https://www.refrens.com/app/amnay-all/settings",
+    "tableHeaders": [],
+    "primaryActions": [],
+    "tabs": [],
+    "sampleLabels": []
+  }
+}

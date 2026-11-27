@@ -1,0 +1,707 @@
+{
+  "title": "New Invoice",
+  "url": "https://www.refrens.com/app/amnay-all/invoices/new",
+  "headings": [
+    "Link Contact",
+    "Create New Contact"
+  ],
+  "lineItemCols": [],
+  "buttons": [
+    "Search… Ctrl K",
+    "Meet Vivek Account Manager",
+    "10",
+    "Start Premium Trial",
+    "0/5 Set up your business",
+    "Invite Team Members",
+    "Add Subtitle",
+    "Add Custom Fields",
+    "Add Business Logo Resolution up to 1080x1080px. PNG or JPEG file.",
+    "Edit",
+    "Add New Client",
+    "Save Changes",
+    "Upload From Computer",
+    "Add Secondary Email",
+    "Add Secondary Phone",
+    "Add GitHub Profile",
+    "Save",
+    "Configure TAX",
+    "Number and Currency Format",
+    "Edit Columns/Formulas",
+    "Add Description",
+    "Add Image",
+    "Upload Image",
+    "Select Sales Ledger",
+    "Add New Line",
+    "Add New Group",
+    "Add Bank Account",
+    "Add Discounts",
+    "Add Additional Charges",
+    "Show",
+    "Add Signature",
+    "Add Terms & Conditions",
+    "Add Notes",
+    "Add Attachments",
+    "Add Additional Info",
+    "Add Contact Details",
+    "Save & Continue",
+    "Save & Create New",
+    "Save As Draft",
+    "Help and Support",
+    "Home",
+    "Sales",
+    "Search",
+    "Purchase",
+    "Reports"
+  ],
+  "fields": [
+    {
+      "type": "label",
+      "text": "Invoice No"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "invoiceNumber",
+      "placeholder": "Enter Invoice Number",
+      "value": "A00001",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "PO Number"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "purchaseOrderNumber",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Invoice Date"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "invoiceDate",
+      "placeholder": "Select Date",
+      "value": "Oct 21, 2026",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Due Date"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "dueDate",
+      "placeholder": "Select Date",
+      "value": "Nov 05, 2026",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "file",
+      "name": "logo",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "business-select",
+      "placeholder": null,
+      "value": "amnay-all",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Amnay all"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "client",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Contact Name"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "contact",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Role"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "role",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Department"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "department",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Mark as Primary"
+    },
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": "isPrimary",
+      "placeholder": null,
+      "value": "false",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "file",
+      "name": "avatar",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "salutation",
+      "placeholder": null,
+      "value": "Mr.",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "firstName",
+      "placeholder": "First Name",
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Last Name"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "lastName",
+      "placeholder": "Last Name",
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Email"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "email",
+      "placeholder": "example@email.com",
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Phone"
+    },
+    {
+      "tag": "INPUT",
+      "type": "tel",
+      "name": "phone",
+      "placeholder": "1 (702) 123-4567",
+      "value": "+91",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Country"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "country",
+      "placeholder": null,
+      "value": "IN",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Contact ID"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "uniqueKey",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "PAN Number"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "govIdentities.pan.number",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Aadhaar Number"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "govIdentities.aadhaar.number",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Passport Number"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "govIdentities.passport.number",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "LinkedIn"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "social.linkedin",
+      "placeholder": "username or https://linkedin.com/in/username",
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "X"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "social.twitter",
+      "placeholder": "username or https://x.com/username",
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Facebook"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "social.facebook",
+      "placeholder": "username or https://facebook.com/username",
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Instagram"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "social.instagram",
+      "placeholder": "username or https://instagram.com/username",
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Country"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "country",
+      "placeholder": null,
+      "value": "IN",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "State / Province"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "address.gstState",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "District"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "address.district",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "City/Town"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "address.city",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Building"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "address.building",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Postal Code/ Zip Code"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "address.pincode",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Street"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "address.street",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Add Shipping Details"
+    },
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": "showShippedTo",
+      "placeholder": null,
+      "value": "false",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": ""
+    },
+    {
+      "type": "label",
+      "text": "Currency"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": "Currency"
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "currency",
+      "placeholder": null,
+      "value": "MAD",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "items[0].name",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "items[0].gstRate",
+      "placeholder": null,
+      "value": "0",
+      "ariaLabel": "gstRate"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "items[0].quantity",
+      "placeholder": null,
+      "value": "1",
+      "ariaLabel": "quantity"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": "Unit"
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "items[0].unit",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "items[0].rate",
+      "placeholder": null,
+      "value": "1",
+      "ariaLabel": "rate"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "items[0].editamount",
+      "placeholder": null,
+      "value": "1",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "items[0].edittotal",
+      "placeholder": null,
+      "value": "1",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "file",
+      "name": "items[0].images",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "items[0].itc",
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Summarise Total Quantity"
+    },
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": "showTotalsRow",
+      "placeholder": null,
+      "value": "false",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": ""
+    },
+    {
+      "type": "label",
+      "text": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "Checkbox",
+      "name": null,
+      "placeholder": null,
+      "value": "on",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Display unit as"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "advanceOptions.unitColumn",
+      "placeholder": null,
+      "value": "SEPARATE_COLUMN",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Show tax summary in invoice"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "placeholder": null,
+      "value": "",
+      "ariaLabel": null
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "advanceOptions.taxSummaryView",
+      "placeholder": null,
+      "value": "NONE",
+      "ariaLabel": null
+    },
+    {
+      "type": "label",
+      "text": "Hide place/country of supply"
+    },
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": "advanceOptions.hideCountryOfSupply",
+      "placeholder": null,
+      "value": "on",
+      "ariaLabel": null
+    }
+  ],
+  "summaryTexts": []
+}
