@@ -46,8 +46,9 @@ model Business {
   warehouseTransfers  WarehouseTransfer[]
   warehouseStockAdjustments WarehouseStockAdjustment[]
   inventoryBatches    InventoryBatch[]
-  inventorySerials    InventorySerial[]
-  inventoryTrackingEvents InventoryTrackingEvent[]
+  inventorySerials          InventorySerial[]
+  inventoryTrackingEvents   InventoryTrackingEvent[]
+  recurringInvoices         RecurringInvoice[]
 }
 
 model Client {
@@ -75,6 +76,7 @@ model Client {
   salesReturns    SalesReturn[]
   creditNotes     CreditNote[]
   customerRefunds CustomerRefund[]
+  recurringInvoices RecurringInvoice[]
 }
 
 model Invoice {
@@ -101,11 +103,15 @@ model Invoice {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
-  items           InvoiceItem[]
-  paymentReceipts PaymentReceipt[]
-  salesReturns    SalesReturn[]
-  creditNotes     CreditNote[]
-  customerRefunds CustomerRefund[]
+  items                InvoiceItem[]
+  paymentReceipts      PaymentReceipt[]
+  salesReturns         SalesReturn[]
+  creditNotes          CreditNote[]
+  customerRefunds      CustomerRefund[]
+  recurringInvoiceId   String?
+  recurringInvoice     RecurringInvoice?            @relation(fields: [recurringInvoiceId], references: [id], onDelete: SetNull)
+  recurringOccurrences RecurringInvoiceOccurrence[]
+  emailDeliveries      EmailDeliveryRecord[]
 }
 
 model InvoiceItem {
@@ -295,6 +301,7 @@ model Product {
   inventoryBatches          InventoryBatch[]
   inventorySerials          InventorySerial[]
   inventoryTrackingEvents   InventoryTrackingEvent[]
+  recurringInvoiceItems     RecurringInvoiceItem[]
 
   @@unique([businessId, sku])
 }
@@ -686,4 +693,101 @@ model InventoryTrackingEvent {
   stockMovementId String?
   notes           String?
   createdAt       DateTime        @default(now())
+}
+
+model RecurringInvoice {
+  id                 String                       @id @default(cuid())
+  businessId         String
+  business           Business                     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  clientId           String
+  client             Client                       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  profileName        String
+  status             String                       @default("Active") // Active, Paused, Completed, Cancelled
+  frequency          String                       @default("MONTHLY") // DAILY, WEEKLY, BIWEEKLY, MONTHLY, QUARTERLY, SEMIANNUAL, ANNUAL, CUSTOM
+  interval           Int                          @default(1)
+  startDate          DateTime
+  endDate            DateTime?
+  maxOccurrences     Int?
+  occurrencesCount   Int                          @default(0)
+  nextRunDate        DateTime
+  lastRunDate        DateTime?
+  currency           String                       @default("MAD")
+  discountType       String                       @default("PERCENT") // PERCENT or FLAT
+  discountValue      Float                        @default(0)
+  subtotal           Float                        @default(0)
+  discountTotal      Float                        @default(0)
+  taxTotal           Float                        @default(0)
+  total              Float                        @default(0)
+  paymentDueDays     Int                          @default(15)
+  notes              String?
+  terms              String?
+  poNumber           String?
+  autoSendEmail      Boolean                      @default(false)
+  emailSubject       String?
+  emailBody          String?
+  recipientEmail     String?
+  invoiceStatusOnGen String                       @default("Draft") // Draft or Sent
+  catchUpPolicy      String                       @default("GENERATE_ALL") // GENERATE_ALL, GENERATE_LATEST, SKIP_MISSED
+  lockExpiresAt      DateTime?
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
+
+  items              RecurringInvoiceItem[]
+  occurrences        RecurringInvoiceOccurrence[]
+  emailDeliveries    EmailDeliveryRecord[]
+  invoices           Invoice[]
+}
+
+model RecurringInvoiceItem {
+  id                 String           @id @default(cuid())
+  recurringInvoiceId String
+  recurringInvoice   RecurringInvoice @relation(fields: [recurringInvoiceId], references: [id], onDelete: Cascade)
+  productId          String?
+  product            Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+  description        String
+  quantity           Float            @default(1)
+  unit               String           @default("Units")
+  rate               Float            @default(0)
+  taxRate            Float            @default(0)
+  discount           Float            @default(0)
+  amount             Float            @default(0)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+}
+
+model RecurringInvoiceOccurrence {
+  id                 String           @id @default(cuid())
+  recurringInvoiceId String
+  recurringInvoice   RecurringInvoice @relation(fields: [recurringInvoiceId], references: [id], onDelete: Cascade)
+  invoiceId          String?
+  invoice            Invoice?         @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  occurrenceNumber   Int
+  scheduledDate      DateTime
+  generatedDate      DateTime?
+  status             String           @default("PENDING") // PENDING, PROCESSING, SUCCESS, FAILED, SKIPPED
+  idempotencyKey     String           @unique
+  errorMessage       String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+}
+
+model EmailDeliveryRecord {
+  id                 String            @id @default(cuid())
+  businessId         String
+  invoiceId          String?
+  invoice            Invoice?          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  recurringInvoiceId String?
+  recurringInvoice   RecurringInvoice? @relation(fields: [recurringInvoiceId], references: [id], onDelete: SetNull)
+  recipient          String
+  subject            String
+  status             String            @default("PENDING") // PENDING, SENT, FAILED, MOCK_SENT
+  provider           String            @default("mock") // mock, smtp, resend
+  providerMessageId  String?
+  attemptCount       Int               @default(0)
+  lastAttemptAt      DateTime?
+  sentAt             DateTime?
+  errorMessage       String?
+  idempotencyKey     String            @unique
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 }

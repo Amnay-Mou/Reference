@@ -4,6 +4,7 @@ import {
   listWarehouseTransfers,
   getWarehouseTransfer,
   createWarehouseTransfer,
+  updateWarehouseTransferTracking,
   confirmWarehouseTransfer,
   reverseWarehouseTransfer,
   cancelWarehouseTransfer,
@@ -87,11 +88,23 @@ export async function POST(req: NextRequest) {
       if (!body.id) {
         return NextResponse.json({ success: false, error: "Transfer ID is required for confirmation." }, { status: 400 });
       }
-      const confirmed = await confirmWarehouseTransfer(body.id);
+      const confirmed = await confirmWarehouseTransfer(body.id, { itemTracking: body.itemTracking });
       return NextResponse.json({
         success: true,
         message: `Warehouse transfer "${confirmed.transferNumber}" confirmed successfully.`,
         data: confirmed,
+      });
+    }
+
+    if (body.action === "update-tracking" || body.action === "update") {
+      if (!body.id) {
+        return NextResponse.json({ success: false, error: "Transfer ID is required." }, { status: 400 });
+      }
+      const updated = await updateWarehouseTransferTracking(body.id, body.itemTracking || {});
+      return NextResponse.json({
+        success: true,
+        message: "Transfer tracking allocations saved.",
+        data: updated,
       });
     }
 
@@ -128,7 +141,22 @@ export async function POST(req: NextRequest) {
       reference: body.reference,
       notes: body.notes,
       items: body.items,
+      itemTracking: body.itemTracking,
     });
+
+    if (body.confirmImmediately) {
+      const confirmed = await confirmWarehouseTransfer(transfer.id, {
+        itemTracking: body.itemTracking,
+      });
+      return NextResponse.json(
+        {
+          success: true,
+          message: `Warehouse transfer "${confirmed.transferNumber}" created and confirmed successfully.`,
+          data: confirmed,
+        },
+        { status: 201 }
+      );
+    }
 
     return NextResponse.json(
       {

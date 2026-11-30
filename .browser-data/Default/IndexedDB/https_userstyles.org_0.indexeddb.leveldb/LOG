@@ -1,0 +1,6 @@
+2026/10/21-18:51:27.792 3df7 Creating DB /home/amnay/refrens-reconstruction/.browser-data/Default/IndexedDB/https_userstyles.org_0.indexeddb.leveldb since it was missing.
+2026/10/21-18:51:27.793 3df7 Reusing MANIFEST /home/amnay/refrens-reconstruction/.browser-data/Default/IndexedDB/https_userstyles.org_0.indexeddb.leveldb/MANIFEST-000001
+2026/10/21-18:51:27.934 3e0a Level-0 table #5: started
+2026/10/21-18:51:27.935 3e0a Level-0 table #5: 2342 bytes OK
+2026/10/21-18:51:27.936 3e0a Delete type=0 #3
+2026/10/21-18:51:27.936 3e0a Manual compaction at level-0 from '\x00\x02\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x03\x00\x00\x00' @ 0 : 0; will stop at (end)

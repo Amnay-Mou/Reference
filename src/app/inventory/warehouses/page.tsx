@@ -117,11 +117,18 @@ interface TransferItem {
   quantity: number;
   unit: string;
   notes: string | null;
+  tracking?: {
+    batchAllocations?: Array<{ batchId: string; quantity: number }>;
+    serialNumbers?: string[];
+    serialIds?: string[];
+  } | null;
   product: {
     id: string;
     name: string;
     sku: string;
     unit: string;
+    trackingMode?: "NONE" | "BATCH" | "SERIAL";
+    trackingAllocated?: boolean;
   };
 }
 
@@ -159,7 +166,21 @@ interface WarehouseStockAdjustment {
   createdAt: string;
   updatedAt: string;
   warehouse?: { id: string; name: string; code: string | null };
-  product?: { id: string; name: string; sku: string; unit: string; stockQuantity: number };
+  product?: {
+    id: string;
+    name: string;
+    sku: string;
+    unit: string;
+    stockQuantity: number;
+    trackingMode?: "NONE" | "BATCH" | "SERIAL";
+    trackingAllocated?: boolean;
+  };
+  tracking?: {
+    batchId?: string;
+    batch?: { lotNumber: string; expirationDate?: string | null; supplierReference?: string | null };
+    serialNumbers?: string[];
+    serialIds?: string[];
+  } | null;
 }
 
 interface ProductOption {
@@ -168,6 +189,8 @@ interface ProductOption {
   sku: string;
   unit: string;
   stockQuantity: number;
+  trackingMode?: "NONE" | "BATCH" | "SERIAL";
+  trackingAllocated?: boolean;
 }
 
 interface TraceBatch {
@@ -275,14 +298,41 @@ export default function WarehousesPage() {
   const [actionInProgress, setActionInProgress] = useState(false);
 
   // New Transfer form state
-  const [newTransferData, setNewTransferData] = useState({
+  interface TransferItemRow {
+    productId: string;
+    quantity: number | string;
+    unit: string;
+    notes: string;
+    batchAllocations: Array<{ batchId: string; quantity: number }>;
+    serialIds: string[];
+  }
+
+  const [newTransferData, setNewTransferData] = useState<{
+    sourceWarehouseId: string;
+    destinationWarehouseId: string;
+    transferDate: string;
+    notes: string;
+    items: TransferItemRow[];
+    confirmImmediately: boolean;
+  }>({
     sourceWarehouseId: "",
     destinationWarehouseId: "",
     transferDate: new Date().toISOString().split("T")[0],
     notes: "",
-    items: [{ productId: "", quantity: 1, unit: "Pcs", notes: "" }],
+    items: [{ productId: "", quantity: 1, unit: "Pcs", notes: "", batchAllocations: [], serialIds: [] }],
     confirmImmediately: false,
   });
+
+  const [transferAvailableBatches, setTransferAvailableBatches] = useState<Record<string, any[]>>({});
+  const [transferAvailableSerials, setTransferAvailableSerials] = useState<Record<string, any[]>>({});
+
+  // Drawer tracking allocations state for drafts
+  const [drawerTrackingAllocations, setDrawerTrackingAllocations] = useState<
+    Record<string, { batchAllocations: Array<{ batchId: string; quantity: number }>; serialIds: string[] }>
+  >({});
+  const [drawerAvailableBatches, setDrawerAvailableBatches] = useState<Record<string, any[]>>({});
+  const [drawerAvailableSerials, setDrawerAvailableSerials] = useState<Record<string, any[]>>({});
+  const [drawerSavingTracking, setDrawerSavingTracking] = useState(false);
 
   // ================= STATE FOR ADJUSTMENTS =================
   const [adjustments, setAdjustments] = useState<WarehouseStockAdjustment[]>([]);
@@ -308,7 +358,14 @@ export default function WarehousesPage() {
     notes: "",
     adjustmentDate: new Date().toISOString().split("T")[0],
     confirmImmediately: false,
+    batchId: "",
+    isNewBatch: false,
+    newBatch: { lotNumber: "", expirationDate: "", supplierReference: "" },
+    serialNumbersText: "",
+    serialIds: [] as string[],
   });
+  const [adjAvailableBatches, setAdjAvailableBatches] = useState<any[]>([]);
+  const [adjAvailableSerials, setAdjAvailableSerials] = useState<any[]>([]);
 
   // ================= STATE FOR TRACEABILITY =================
   const [traceSubTab, setTraceSubTab] = useState<"batches" | "serials">("batches");
@@ -375,6 +432,8 @@ export default function WarehousesPage() {
             sku: p.sku || "",
             unit: p.unit || "Pcs",
             stockQuantity: Number(p.stockQuantity) || 0,
+            trackingMode: p.trackingMode || "NONE",
+            trackingAllocated: Boolean(p.trackingAllocated),
           }))
         );
       }
@@ -708,13 +767,77 @@ export default function WarehousesPage() {
 
   // ================= TRANSFER ACTIONS =================
 
+  const fetchBatchesForWarehouse = async (productId: string, warehouseId: string) => {
+    if (!productId || !warehouseId) return [];
+    try {
+      const res = await fetch(`/api/tracking?action=batches&productId=${productId}&warehouseId=${warehouseId}`);
+      const json = await res.json();
+      return json.success ? (json.batches || []) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const fetchSerialsForWarehouse = async (productId: string, warehouseId: string) => {
+    if (!productId || !warehouseId) return [];
+    try {
+      const res = await fetch(`/api/tracking?action=serials&productId=${productId}&warehouseId=${warehouseId}`);
+      const json = await res.json();
+      return json.success ? (json.serials || []) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const loadTransferTrackingOptions = async (warehouseId: string, productId: string) => {
+    if (!warehouseId || !productId) return;
+    const prod = products.find((p) => p.id === productId);
+    if (!prod || prod.trackingMode === "NONE") return;
+
+    const key = `${warehouseId}_${productId}`;
+    if (prod.trackingMode === "BATCH") {
+      const batches = await fetchBatchesForWarehouse(productId, warehouseId);
+      setTransferAvailableBatches((prev) => ({ ...prev, [key]: batches }));
+    } else if (prod.trackingMode === "SERIAL") {
+      const serials = await fetchSerialsForWarehouse(productId, warehouseId);
+      setTransferAvailableSerials((prev) => ({ ...prev, [key]: serials }));
+    }
+  };
+
   const handleOpenTransferDetail = async (id: string) => {
     try {
       setLoadingTransferDetail(true);
       const res = await fetch(`/api/warehouses/transfers?id=${id}`);
       const json = await res.json();
-      if (json.success) {
+      if (json.success && json.data) {
         setTransferDetail(json.data);
+        const t = json.data;
+        const initialAlloc: Record<string, { batchAllocations: Array<{ batchId: string; quantity: number }>; serialIds: string[] }> = {};
+        for (const it of t.items || []) {
+          const prodMode = it.product?.trackingMode;
+          let batches: Array<{ batchId: string; quantity: number }> = [];
+          let serials: string[] = [];
+          if (it.tracking) {
+            batches = it.tracking.batchAllocations || [];
+            serials = it.tracking.serialIds || [];
+          }
+          initialAlloc[it.productId] = {
+            batchAllocations: batches,
+            serialIds: serials,
+          };
+          if (t.sourceWarehouseId && (prodMode === "BATCH" || prodMode === "SERIAL")) {
+            if (prodMode === "BATCH") {
+              fetchBatchesForWarehouse(it.productId, t.sourceWarehouseId).then((bList) => {
+                setDrawerAvailableBatches((prev) => ({ ...prev, [it.productId]: bList }));
+              });
+            } else if (prodMode === "SERIAL") {
+              fetchSerialsForWarehouse(it.productId, t.sourceWarehouseId).then((sList) => {
+                setDrawerAvailableSerials((prev) => ({ ...prev, [it.productId]: sList }));
+              });
+            }
+          }
+        }
+        setDrawerTrackingAllocations(initialAlloc);
       } else {
         setErrorMsg(json.error || "Failed to load transfer detail.");
       }
@@ -725,25 +848,101 @@ export default function WarehousesPage() {
     }
   };
 
+  const handleSaveTransferTracking = async (transferId: string) => {
+    try {
+      setDrawerSavingTracking(true);
+      setErrorMsg(null);
+      const res = await fetch("/api/warehouses/transfers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update-tracking",
+          id: transferId,
+          itemTracking: drawerTrackingAllocations,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSuccessMsg("Tracking allocations saved to draft transfer.");
+        setTimeout(() => setSuccessMsg(null), 3000);
+        handleOpenTransferDetail(transferId);
+      } else {
+        setErrorMsg(json.error || "Failed to save tracking allocations.");
+      }
+    } catch (err) {
+      setErrorMsg("Error saving tracking allocations.");
+    } finally {
+      setDrawerSavingTracking(false);
+    }
+  };
+
   const handleOpenCreateTransfer = () => {
     const defaultSource = warehouses.find((w) => w.isDefault)?.id || warehouses[0]?.id || "";
     const defaultDest = warehouses.find((w) => w.id !== defaultSource)?.id || "";
+    const firstProd = products[0];
     setNewTransferData({
       sourceWarehouseId: defaultSource,
       destinationWarehouseId: defaultDest,
       transferDate: new Date().toISOString().split("T")[0],
       notes: "",
-      items: [{ productId: products[0]?.id || "", quantity: 1, unit: products[0]?.unit || "Pcs", notes: "" }],
+      items: [
+        {
+          productId: firstProd?.id || "",
+          quantity: 1,
+          unit: firstProd?.unit || "Pcs",
+          notes: "",
+          batchAllocations: [],
+          serialIds: [],
+        },
+      ],
       confirmImmediately: false,
     });
+    if (defaultSource && firstProd?.id) {
+      loadTransferTrackingOptions(defaultSource, firstProd.id);
+    }
     setIsCreateTransferOpen(true);
   };
 
+  const handleSourceWarehouseChange = (newSourceWhId: string) => {
+    setNewTransferData((prev) => {
+      const resetItems = prev.items.map((it) => ({
+        ...it,
+        batchAllocations: [],
+        serialIds: [],
+      }));
+      return {
+        ...prev,
+        sourceWarehouseId: newSourceWhId,
+        items: resetItems,
+      };
+    });
+    // Load tracking options for all products in the form
+    newTransferData.items.forEach((it) => {
+      if (it.productId) {
+        loadTransferTrackingOptions(newSourceWhId, it.productId);
+      }
+    });
+  };
+
   const handleAddTransferItem = () => {
+    const firstProd = products[0];
     setNewTransferData((prev) => ({
       ...prev,
-      items: [...prev.items, { productId: products[0]?.id || "", quantity: 1, unit: products[0]?.unit || "Pcs", notes: "" }],
+      items: [
+        ...prev.items,
+        {
+          productId: firstProd?.id || "",
+          quantity: 1,
+          unit: firstProd?.unit || "Pcs",
+          notes: "",
+          batchAllocations: [],
+          serialIds: [],
+        },
+      ],
     }));
+    if (newTransferData.sourceWarehouseId && firstProd?.id) {
+      loadTransferTrackingOptions(newTransferData.sourceWarehouseId, firstProd.id);
+    }
   };
 
   const handleRemoveTransferItem = (index: number) => {
@@ -763,7 +962,12 @@ export default function WarehousesPage() {
           ...updated[index],
           productId: val,
           unit: prod?.unit || "Pcs",
+          batchAllocations: [],
+          serialIds: [],
         };
+        if (prev.sourceWarehouseId && val) {
+          loadTransferTrackingOptions(prev.sourceWarehouseId, val);
+        }
       } else {
         updated[index] = { ...updated[index], [field]: val };
       }
@@ -785,6 +989,9 @@ export default function WarehousesPage() {
       setErrorMsg("At least one line item is required.");
       return;
     }
+
+    const itemTracking: Record<string, any> = {};
+
     for (const item of newTransferData.items) {
       if (!item.productId) {
         setErrorMsg("Please select a valid product for every line item.");
@@ -795,6 +1002,31 @@ export default function WarehousesPage() {
       if (!valRes.valid) {
         setErrorMsg(valRes.error || "Invalid item quantity.");
         return;
+      }
+
+      const prod = products.find((p) => p.id === item.productId);
+      if (prod?.trackingMode === "BATCH") {
+        const allocatedQty = (item.batchAllocations || []).reduce((acc, b) => acc + (Number(b.quantity) || 0), 0);
+        if (allocatedQty !== qtyNum) {
+          setErrorMsg(
+            `For BATCH product "${prod.name}", allocated batch total (${allocatedQty} ${item.unit}) must match transfer quantity (${qtyNum} ${item.unit}).`
+          );
+          return;
+        }
+        itemTracking[item.productId] = {
+          batchAllocations: item.batchAllocations.filter((b) => Number(b.quantity) > 0),
+        };
+      } else if (prod?.trackingMode === "SERIAL") {
+        const selectedCount = (item.serialIds || []).length;
+        if (selectedCount !== qtyNum) {
+          setErrorMsg(
+            `For SERIAL product "${prod.name}", selected serial count (${selectedCount}) must match transfer quantity (${qtyNum}).`
+          );
+          return;
+        }
+        itemTracking[item.productId] = {
+          serialIds: item.serialIds,
+        };
       }
     }
 
@@ -816,6 +1048,7 @@ export default function WarehousesPage() {
             unit: it.unit,
             notes: it.notes,
           })),
+          itemTracking: Object.keys(itemTracking).length > 0 ? itemTracking : undefined,
           confirmImmediately: newTransferData.confirmImmediately,
         }),
       });
@@ -837,14 +1070,57 @@ export default function WarehousesPage() {
     }
   };
 
-  const handleConfirmTransfer = async (transferId: string) => {
+  const handleConfirmTransfer = async (transferId: string, customItemTracking?: any) => {
     try {
       setActionInProgress(true);
       setErrorMsg(null);
+
+      let trackingToSend = customItemTracking;
+      if (!trackingToSend && transferDetail?.id === transferId) {
+        trackingToSend = drawerTrackingAllocations;
+      }
+
+      // If drawer is open, check validation before confirming
+      if (transferDetail?.id === transferId && transferDetail.status === "Draft") {
+        for (const it of transferDetail.items || []) {
+          const mode = it.product?.trackingMode;
+          const alloc = (trackingToSend && trackingToSend[it.productId]) || {};
+          const qty = Number(it.quantity);
+
+          if (mode === "BATCH") {
+            const batchSum = (alloc.batchAllocations || []).reduce(
+              (acc: number, b: any) => acc + (Number(b.quantity) || 0),
+              0
+            );
+            if (batchSum !== qty) {
+              setErrorMsg(
+                `Cannot confirm transfer: Batch allocation total (${batchSum} ${it.unit}) must equal transfer quantity (${qty} ${it.unit}) for "${it.product.name}".`
+              );
+              setActionInProgress(false);
+              return;
+            }
+          } else if (mode === "SERIAL") {
+            const serialCount = (alloc.serialIds || []).length;
+            if (serialCount !== qty) {
+              setErrorMsg(
+                `Cannot confirm transfer: Please select exactly ${qty} serial number(s) for "${it.product.name}". Currently selected: ${serialCount}.`
+              );
+              setActionInProgress(false);
+              return;
+            }
+          }
+        }
+      }
+
+      const body: any = { action: "confirm", id: transferId };
+      if (trackingToSend && Object.keys(trackingToSend).length > 0) {
+        body.itemTracking = trackingToSend;
+      }
+
       const res = await fetch("/api/warehouses/transfers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "confirm", id: transferId }),
+        body: JSON.stringify(body),
       });
       const json = await res.json();
       if (json.success) {
@@ -857,6 +1133,10 @@ export default function WarehousesPage() {
         }
       } else {
         setErrorMsg(json.error || "Failed to confirm transfer.");
+        if (json.error?.includes("batch allocations") || json.error?.includes("serial")) {
+          // Open detail drawer automatically so user can complete allocations
+          handleOpenTransferDetail(transferId);
+        }
       }
     } catch (err) {
       setErrorMsg("Error confirming transfer.");
@@ -976,6 +1256,20 @@ export default function WarehousesPage() {
     }
   };
 
+  const loadAdjTrackingOptions = async (warehouseId: string, productId: string) => {
+    if (!warehouseId || !productId) return;
+    const prod = products.find((p) => p.id === productId);
+    if (!prod || prod.trackingMode === "NONE") return;
+
+    if (prod.trackingMode === "BATCH") {
+      const batches = await fetchBatchesForWarehouse(productId, warehouseId);
+      setAdjAvailableBatches(batches);
+    } else if (prod.trackingMode === "SERIAL") {
+      const serials = await fetchSerialsForWarehouse(productId, warehouseId);
+      setAdjAvailableSerials(serials);
+    }
+  };
+
   const handleOpenCreateAdjustment = () => {
     const defaultWh = warehouses.find((w) => w.isDefault)?.id || warehouses[0]?.id || "";
     const firstProd = products[0];
@@ -989,7 +1283,15 @@ export default function WarehousesPage() {
       notes: "",
       adjustmentDate: new Date().toISOString().split("T")[0],
       confirmImmediately: false,
+      batchId: "",
+      isNewBatch: false,
+      newBatch: { lotNumber: "", expirationDate: "", supplierReference: "" },
+      serialNumbersText: "",
+      serialIds: [],
     });
+    if (defaultWh && firstProd?.id) {
+      loadAdjTrackingOptions(defaultWh, firstProd.id);
+    }
     setIsCreateAdjustmentOpen(true);
   };
 
@@ -1010,6 +1312,69 @@ export default function WarehousesPage() {
       return;
     }
 
+    const prod = products.find((p) => p.id === newAdjustmentData.productId);
+    let trackingOptions: any = undefined;
+
+    if (prod?.trackingMode === "BATCH") {
+      if (newAdjustmentData.type === "Increase") {
+        if (newAdjustmentData.isNewBatch) {
+          const lotNum = newAdjustmentData.newBatch.lotNumber.trim();
+          if (!lotNum) {
+            setErrorMsg("Please enter a lot number for the new batch.");
+            return;
+          }
+          trackingOptions = {
+            batch: {
+              lotNumber: lotNum,
+              expirationDate: newAdjustmentData.newBatch.expirationDate || undefined,
+              supplierReference: newAdjustmentData.newBatch.supplierReference || undefined,
+            },
+          };
+        } else {
+          if (!newAdjustmentData.batchId) {
+            setErrorMsg("Please select an existing batch to increase.");
+            return;
+          }
+          trackingOptions = { batchId: newAdjustmentData.batchId };
+        }
+      } else {
+        // Decrease
+        if (!newAdjustmentData.batchId) {
+          setErrorMsg("Please select a batch to decrease stock from.");
+          return;
+        }
+        trackingOptions = { batchId: newAdjustmentData.batchId };
+      }
+    } else if (prod?.trackingMode === "SERIAL") {
+      if (newAdjustmentData.type === "Increase") {
+        const rawLines = newAdjustmentData.serialNumbersText
+          .split(/[\n,]+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+        const uniqueSerials = Array.from(new Set(rawLines));
+        if (uniqueSerials.length !== rawLines.length) {
+          setErrorMsg("Duplicate serial numbers detected. Each serial number must be unique.");
+          return;
+        }
+        if (uniqueSerials.length !== adjQtyNum) {
+          setErrorMsg(
+            `For count-based SERIAL product "${prod.name}", please enter exactly ${adjQtyNum} serial numbers (one per unit). Currently entered: ${uniqueSerials.length}.`
+          );
+          return;
+        }
+        trackingOptions = { serialNumbers: uniqueSerials };
+      } else {
+        // Decrease
+        if (newAdjustmentData.serialIds.length !== adjQtyNum) {
+          setErrorMsg(
+            `Please select exactly ${adjQtyNum} serial number(s) to decrease. Currently selected: ${newAdjustmentData.serialIds.length}.`
+          );
+          return;
+        }
+        trackingOptions = { serialIds: newAdjustmentData.serialIds };
+      }
+    }
+
     try {
       setActionInProgress(true);
       setErrorMsg(null);
@@ -1026,6 +1391,7 @@ export default function WarehousesPage() {
           reason: newAdjustmentData.reason,
           notes: newAdjustmentData.notes,
           adjustmentDate: newAdjustmentData.adjustmentDate,
+          trackingOptions,
           confirmImmediately: newAdjustmentData.confirmImmediately,
         }),
       });
@@ -2862,9 +3228,7 @@ export default function WarehousesPage() {
                   </label>
                   <select
                     value={newTransferData.sourceWarehouseId}
-                    onChange={(e) =>
-                      setNewTransferData({ ...newTransferData, sourceWarehouseId: e.target.value })
-                    }
+                    onChange={(e) => handleSourceWarehouseChange(e.target.value)}
                     className="w-full border border-gray-300 rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
                   >
                     <option value="">Select origin facility...</option>
@@ -2959,6 +3323,7 @@ export default function WarehousesPage() {
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {newTransferData.items.map((it, idx) => {
+                        const currentProduct = products.find((p) => p.id === it.productId);
                         const isCount = isCountBasedUnit(it.unit);
                         const qtyNum = Number(it.quantity);
                         const isQtyEntered = (it.quantity as any) !== "" && it.quantity !== null && it.quantity !== undefined;
@@ -2968,80 +3333,249 @@ export default function WarehousesPage() {
                             : { valid: false, error: "Quantity is required." };
                         const hasError = isQtyEntered && !qtyValidation.valid;
 
+                        const trackingKey = `${newTransferData.sourceWarehouseId}_${it.productId}`;
+                        const availableBatches = transferAvailableBatches[trackingKey] || [];
+                        const availableSerials = transferAvailableSerials[trackingKey] || [];
+                        const batchSum = (it.batchAllocations || []).reduce(
+                          (acc, b) => acc + (Number(b.quantity) || 0),
+                          0
+                        );
+
                         return (
-                          <tr key={idx} className="align-top">
-                            <td className="p-2">
-                              <select
-                                value={it.productId}
-                                onChange={(e) =>
-                                  handleUpdateTransferItem(idx, "productId", e.target.value)
-                                }
-                                className="w-full border border-gray-300 rounded p-1 text-xs bg-white"
-                              >
-                                <option value="">Select product...</option>
-                                {products.map((p) => (
-                                  <option key={p.id} value={p.id}>
-                                    {p.name} ({p.sku})
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-                            <td className="p-2">
-                              <input
-                                type="number"
-                                min={isCount ? 1 : 0.001}
-                                step={isCount ? 1 : "any"}
-                                value={it.quantity}
-                                onChange={(e) =>
-                                  handleUpdateTransferItem(idx, "quantity", e.target.value)
-                                }
-                                className={`w-full border rounded p-1 text-xs ${
-                                  hasError
-                                    ? "border-rose-400 bg-rose-50/50 text-rose-900"
-                                    : "border-gray-300"
-                                }`}
-                              />
-                              {hasError && (
-                                <p className="text-[10px] text-rose-600 mt-0.5 leading-tight">
-                                  {isCount
-                                    ? "Whole numbers only for count units."
-                                    : (qtyValidation.error || "Must be > 0.")}
-                                </p>
-                              )}
-                            </td>
-                            <td className="p-2">
-                              <input
-                                type="text"
-                                value={it.unit}
-                                onChange={(e) =>
-                                  handleUpdateTransferItem(idx, "unit", e.target.value)
-                                }
-                                className="w-full border border-gray-300 rounded p-1 text-xs bg-gray-50 text-gray-600"
-                              />
-                            </td>
-                            <td className="p-2">
-                              <input
-                                type="text"
-                                placeholder="Batch #, notes"
-                                value={it.notes || ""}
-                                onChange={(e) =>
-                                  handleUpdateTransferItem(idx, "notes", e.target.value)
-                                }
-                                className="w-full border border-gray-300 rounded p-1 text-xs"
-                              />
-                            </td>
-                            <td className="p-2 text-center">
-                              {newTransferData.items.length > 1 && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveTransferItem(idx)}
-                                  className="text-gray-400 hover:text-rose-600"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </td>
-                          </tr>
+                          <React.Fragment key={idx}>
+                            <tr className="align-top">
+                              <td className="p-2">
+                                <div className="space-y-1">
+                                  <select
+                                    value={it.productId}
+                                    onChange={(e) =>
+                                      handleUpdateTransferItem(idx, "productId", e.target.value)
+                                    }
+                                    className="w-full border border-gray-300 rounded p-1 text-xs bg-white"
+                                  >
+                                    <option value="">Select product...</option>
+                                    {products.map((p) => (
+                                      <option key={p.id} value={p.id}>
+                                        {p.name} ({p.sku}) {p.trackingMode && p.trackingMode !== "NONE" ? `[${p.trackingMode}]` : ""}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  {currentProduct?.trackingMode === "BATCH" && (
+                                    <Badge variant="neutral" className="text-[10px] bg-purple-50 text-purple-700 border-purple-200">
+                                      BATCH TRACKED
+                                    </Badge>
+                                  )}
+                                  {currentProduct?.trackingMode === "SERIAL" && (
+                                    <Badge variant="neutral" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">
+                                      SERIAL TRACKED
+                                    </Badge>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="p-2">
+                                <input
+                                  type="number"
+                                  min={isCount ? 1 : 0.001}
+                                  step={isCount ? 1 : "any"}
+                                  value={it.quantity}
+                                  onChange={(e) =>
+                                    handleUpdateTransferItem(idx, "quantity", e.target.value)
+                                  }
+                                  className={`w-full border rounded p-1 text-xs ${
+                                    hasError
+                                      ? "border-rose-400 bg-rose-50/50 text-rose-900"
+                                      : "border-gray-300"
+                                  }`}
+                                />
+                                {hasError && (
+                                  <p className="text-[10px] text-rose-600 mt-0.5 leading-tight">
+                                    {isCount
+                                      ? "Whole numbers only for count units."
+                                      : (qtyValidation.error || "Must be > 0.")}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="p-2">
+                                <input
+                                  type="text"
+                                  value={it.unit}
+                                  onChange={(e) =>
+                                    handleUpdateTransferItem(idx, "unit", e.target.value)
+                                  }
+                                  className="w-full border border-gray-300 rounded p-1 text-xs bg-gray-50 text-gray-600"
+                                />
+                              </td>
+                              <td className="p-2">
+                                <input
+                                  type="text"
+                                  placeholder="Batch #, notes"
+                                  value={it.notes || ""}
+                                  onChange={(e) =>
+                                    handleUpdateTransferItem(idx, "notes", e.target.value)
+                                  }
+                                  className="w-full border border-gray-300 rounded p-1 text-xs"
+                                />
+                              </td>
+                              <td className="p-2 text-center">
+                                {newTransferData.items.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveTransferItem(idx)}
+                                    className="text-gray-400 hover:text-rose-600"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+
+                            {/* Batch allocation controls */}
+                            {currentProduct?.trackingMode === "BATCH" && (
+                              <tr className="bg-purple-50/30">
+                                <td colSpan={5} className="px-3 py-2 border-t border-purple-100">
+                                  <div className="p-2 bg-purple-50/70 border border-purple-200 rounded text-[11px] space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-semibold text-purple-900 flex items-center gap-1">
+                                        <Layers className="w-3 h-3 text-purple-700" /> Allocate Available Batches
+                                      </span>
+                                      <span
+                                        className={`text-[10px] font-bold ${
+                                          batchSum === qtyNum && qtyNum > 0
+                                            ? "text-emerald-700"
+                                            : "text-amber-800"
+                                        }`}
+                                      >
+                                        Allocated: {batchSum} / {qtyNum || 0} {it.unit}
+                                      </span>
+                                    </div>
+                                    {availableBatches.length === 0 ? (
+                                      <p className="text-amber-700 italic text-[11px]">
+                                        No batches with available stock found in this source warehouse.
+                                      </p>
+                                    ) : (
+                                      <div className="space-y-1 max-h-36 overflow-y-auto">
+                                        {availableBatches.map((b) => {
+                                          const alloc =
+                                            it.batchAllocations.find((a) => a.batchId === b.id)?.quantity || "";
+                                          return (
+                                            <div
+                                              key={b.id}
+                                              className="flex items-center justify-between gap-2 bg-white/90 p-1.5 rounded border border-purple-100"
+                                            >
+                                              <div className="truncate">
+                                                <span className="font-medium text-purple-950">
+                                                  Lot: {b.lotNumber}
+                                                </span>
+                                                <span className="text-gray-500 ml-1.5 text-[10px]">
+                                                  (Available: {b.quantity} {it.unit})
+                                                </span>
+                                                {b.expirationDate && (
+                                                  <span className="text-gray-400 ml-1.5 text-[10px]">
+                                                    Exp: {new Date(b.expirationDate).toLocaleDateString()}
+                                                  </span>
+                                                )}
+                                              </div>
+                                              <input
+                                                type="number"
+                                                min={0}
+                                                max={b.quantity}
+                                                step={isCount ? 1 : "any"}
+                                                placeholder="0"
+                                                value={alloc}
+                                                onChange={(e) => {
+                                                  const val = Math.max(0, Number(e.target.value) || 0);
+                                                  const updatedAlloc = [
+                                                    ...it.batchAllocations.filter((a) => a.batchId !== b.id),
+                                                  ];
+                                                  if (val > 0) updatedAlloc.push({ batchId: b.id, quantity: val });
+                                                  setNewTransferData((prev) => {
+                                                    const updatedItems = [...prev.items];
+                                                    updatedItems[idx] = {
+                                                      ...updatedItems[idx],
+                                                      batchAllocations: updatedAlloc,
+                                                    };
+                                                    return { ...prev, items: updatedItems };
+                                                  });
+                                                }}
+                                                className="w-24 border border-purple-300 rounded px-1.5 py-0.5 text-right font-mono text-xs"
+                                              />
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+
+                            {/* Serial number selection controls */}
+                            {currentProduct?.trackingMode === "SERIAL" && (
+                              <tr className="bg-blue-50/30">
+                                <td colSpan={5} className="px-3 py-2 border-t border-blue-100">
+                                  <div className="p-2 bg-blue-50/70 border border-blue-200 rounded text-[11px] space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-semibold text-blue-900 flex items-center gap-1">
+                                        <Barcode className="w-3 h-3 text-blue-700" /> Select Available Serial Numbers
+                                      </span>
+                                      <span
+                                        className={`text-[10px] font-bold ${
+                                          it.serialIds.length === qtyNum && qtyNum > 0
+                                            ? "text-emerald-700"
+                                            : "text-amber-800"
+                                        }`}
+                                      >
+                                        Selected: {it.serialIds.length} / {qtyNum || 0} serials
+                                      </span>
+                                    </div>
+                                    {availableSerials.length === 0 ? (
+                                      <p className="text-amber-700 italic text-[11px]">
+                                        No available serial numbers found in this source warehouse.
+                                      </p>
+                                    ) : (
+                                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto">
+                                        {availableSerials.map((s) => {
+                                          const isSelected = it.serialIds.includes(s.id);
+                                          return (
+                                            <label
+                                              key={s.id}
+                                              className={`flex items-center gap-1.5 p-1 rounded border cursor-pointer ${
+                                                isSelected
+                                                  ? "bg-blue-100/80 border-blue-300 font-medium text-blue-950"
+                                                  : "bg-white/90 border-gray-200 text-gray-700"
+                                              }`}
+                                            >
+                                              <input
+                                                type="checkbox"
+                                                checked={isSelected}
+                                                onChange={(e) => {
+                                                  const updatedSerials = e.target.checked
+                                                    ? [...it.serialIds, s.id]
+                                                    : it.serialIds.filter((id) => id !== s.id);
+                                                  setNewTransferData((prev) => {
+                                                    const updatedItems = [...prev.items];
+                                                    updatedItems[idx] = {
+                                                      ...updatedItems[idx],
+                                                      serialIds: updatedSerials,
+                                                    };
+                                                    return { ...prev, items: updatedItems };
+                                                  });
+                                                }}
+                                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                              />
+                                              <span className="truncate font-mono text-[10px]">
+                                                {s.serialNumber}
+                                              </span>
+                                            </label>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </tbody>
@@ -3131,9 +3665,13 @@ export default function WarehousesPage() {
                 </label>
                 <select
                   value={newAdjustmentData.warehouseId}
-                  onChange={(e) =>
-                    setNewAdjustmentData({ ...newAdjustmentData, warehouseId: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const wid = e.target.value;
+                    setNewAdjustmentData({ ...newAdjustmentData, warehouseId: wid, batchId: "", serialIds: [] });
+                    if (wid && newAdjustmentData.productId) {
+                      loadAdjTrackingOptions(wid, newAdjustmentData.productId);
+                    }
+                  }}
                   className="w-full border border-gray-300 rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
                 >
                   <option value="">Select warehouse...</option>
@@ -3152,19 +3690,25 @@ export default function WarehousesPage() {
                 <select
                   value={newAdjustmentData.productId}
                   onChange={(e) => {
-                    const prod = products.find((p) => p.id === e.target.value);
+                    const pid = e.target.value;
+                    const prod = products.find((p) => p.id === pid);
                     setNewAdjustmentData({
                       ...newAdjustmentData,
-                      productId: e.target.value,
+                      productId: pid,
                       unit: prod?.unit || "Pcs",
+                      batchId: "",
+                      serialIds: [],
                     });
+                    if (newAdjustmentData.warehouseId && pid) {
+                      loadAdjTrackingOptions(newAdjustmentData.warehouseId, pid);
+                    }
                   }}
                   className="w-full border border-gray-300 rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
                 >
                   <option value="">Select product...</option>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.sku}) — Global Stock: {p.stockQuantity} {p.unit}
+                      {p.name} ({p.sku}) — Global Stock: {p.stockQuantity} {p.unit} {p.trackingMode && p.trackingMode !== "NONE" ? `[${p.trackingMode}]` : ""}
                     </option>
                   ))}
                 </select>
@@ -3179,6 +3723,8 @@ export default function WarehousesPage() {
                       setNewAdjustmentData({
                         ...newAdjustmentData,
                         type: e.target.value as "Increase" | "Decrease",
+                        batchId: "",
+                        serialIds: [],
                       })
                     }
                     className="w-full border border-gray-300 rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white font-semibold"
@@ -3233,6 +3779,215 @@ export default function WarehousesPage() {
                   })()}
                 </div>
               </div>
+
+              {/* Dynamic Batch Tracking Fields */}
+              {(() => {
+                const currentAdjProd = products.find((p) => p.id === newAdjustmentData.productId);
+                if (currentAdjProd?.trackingMode === "BATCH") {
+                  return (
+                    <div className="p-3 bg-purple-50/70 border border-purple-200 rounded-lg space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-purple-900 flex items-center gap-1.5">
+                          <Layers className="w-3.5 h-3.5 text-purple-700" /> Batch Identification
+                        </span>
+                        <Badge variant="neutral" className="text-[10px] bg-purple-100 text-purple-800 border-purple-300">
+                          BATCH TRACKED
+                        </Badge>
+                      </div>
+
+                      {newAdjustmentData.type === "Increase" ? (
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-4 text-xs font-medium">
+                            <label className="flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="radio"
+                                name="adjBatchMode"
+                                checked={!newAdjustmentData.isNewBatch}
+                                onChange={() => setNewAdjustmentData({ ...newAdjustmentData, isNewBatch: false })}
+                              />
+                              Existing Batch
+                            </label>
+                            <label className="flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="radio"
+                                name="adjBatchMode"
+                                checked={newAdjustmentData.isNewBatch}
+                                onChange={() => setNewAdjustmentData({ ...newAdjustmentData, isNewBatch: true })}
+                              />
+                              Create New Batch
+                            </label>
+                          </div>
+
+                          {newAdjustmentData.isNewBatch ? (
+                            <div className="grid grid-cols-2 gap-2 bg-white p-2 rounded border border-purple-100">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-gray-700 mb-0.5">
+                                  Lot Number <span className="text-rose-500">*</span>
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder="LOT-2026-001"
+                                  value={newAdjustmentData.newBatch.lotNumber}
+                                  onChange={(e) =>
+                                    setNewAdjustmentData({
+                                      ...newAdjustmentData,
+                                      newBatch: { ...newAdjustmentData.newBatch, lotNumber: e.target.value },
+                                    })
+                                  }
+                                  className="w-full border border-gray-300 rounded p-1 text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-gray-700 mb-0.5">
+                                  Expiration Date
+                                </label>
+                                <input
+                                  type="date"
+                                  value={newAdjustmentData.newBatch.expirationDate}
+                                  onChange={(e) =>
+                                    setNewAdjustmentData({
+                                      ...newAdjustmentData,
+                                      newBatch: { ...newAdjustmentData.newBatch, expirationDate: e.target.value },
+                                    })
+                                  }
+                                  className="w-full border border-gray-300 rounded p-1 text-xs"
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <div>
+                              <select
+                                value={newAdjustmentData.batchId}
+                                onChange={(e) => setNewAdjustmentData({ ...newAdjustmentData, batchId: e.target.value })}
+                                className="w-full border border-purple-300 rounded p-1.5 text-xs bg-white"
+                              >
+                                <option value="">Select existing batch in warehouse...</option>
+                                {adjAvailableBatches.map((b) => (
+                                  <option key={b.id} value={b.id}>
+                                    Lot: {b.lotNumber} (Stock: {b.quantity} {newAdjustmentData.unit})
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="block text-[11px] font-semibold text-purple-900 mb-1">
+                            Select Batch to Decrease <span className="text-rose-500">*</span>
+                          </label>
+                          <select
+                            value={newAdjustmentData.batchId}
+                            onChange={(e) => setNewAdjustmentData({ ...newAdjustmentData, batchId: e.target.value })}
+                            className="w-full border border-purple-300 rounded p-1.5 text-xs bg-white"
+                          >
+                            <option value="">Select batch...</option>
+                            {adjAvailableBatches.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                Lot: {b.lotNumber} (Available: {b.quantity} {newAdjustmentData.unit})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (currentAdjProd?.trackingMode === "SERIAL") {
+                  return (
+                    <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-lg space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-blue-900 flex items-center gap-1.5">
+                          <Barcode className="w-3.5 h-3.5 text-blue-700" /> Serial Numbers Allocation
+                        </span>
+                        <Badge variant="neutral" className="text-[10px] bg-blue-100 text-blue-800 border-blue-300">
+                          SERIAL TRACKED
+                        </Badge>
+                      </div>
+
+                      {newAdjustmentData.type === "Increase" ? (
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-semibold text-blue-950">
+                            Enter Explicit Serial Numbers (one per line or comma-separated) <span className="text-rose-500">*</span>
+                          </label>
+                          <textarea
+                            rows={3}
+                            placeholder="SN-10001&#10;SN-10002"
+                            value={newAdjustmentData.serialNumbersText}
+                            onChange={(e) => setNewAdjustmentData({ ...newAdjustmentData, serialNumbersText: e.target.value })}
+                            className="w-full border border-blue-300 rounded p-1.5 text-xs font-mono"
+                          />
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-gray-500 italic">No silent serial generation. Unique numbers required.</span>
+                            {(() => {
+                              const count = newAdjustmentData.serialNumbersText
+                                .split(/[\n,]+/)
+                                .map((s) => s.trim())
+                                .filter((s) => s.length > 0).length;
+                              const targetQty = Number(newAdjustmentData.quantity) || 0;
+                              return (
+                                <span className={`font-bold ${count === targetQty ? "text-emerald-700" : "text-amber-800"}`}>
+                                  Entered: {count} / {targetQty}
+                                </span>
+                              );
+                            })()}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-[11px] font-semibold text-blue-950">
+                              Select Serials to Remove <span className="text-rose-500">*</span>
+                            </label>
+                            <span
+                              className={`text-[10px] font-bold ${
+                                newAdjustmentData.serialIds.length === Number(newAdjustmentData.quantity)
+                                  ? "text-emerald-700"
+                                  : "text-amber-800"
+                              }`}
+                            >
+                              Selected: {newAdjustmentData.serialIds.length} / {newAdjustmentData.quantity}
+                            </span>
+                          </div>
+                          {adjAvailableSerials.length === 0 ? (
+                            <p className="text-amber-700 italic text-[11px]">No available serials found in this warehouse.</p>
+                          ) : (
+                            <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto bg-white p-2 rounded border border-blue-200">
+                              {adjAvailableSerials.map((s) => {
+                                const isSelected = newAdjustmentData.serialIds.includes(s.id);
+                                return (
+                                  <label
+                                    key={s.id}
+                                    className={`flex items-center gap-1.5 p-1 rounded border cursor-pointer ${
+                                      isSelected ? "bg-blue-100/80 border-blue-300 text-blue-950 font-medium" : "border-gray-200 text-gray-700"
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={isSelected}
+                                      onChange={(e) => {
+                                        const updated = e.target.checked
+                                          ? [...newAdjustmentData.serialIds, s.id]
+                                          : newAdjustmentData.serialIds.filter((id) => id !== s.id);
+                                        setNewAdjustmentData({ ...newAdjustmentData, serialIds: updated });
+                                      }}
+                                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    />
+                                    <span className="truncate font-mono text-[10px]">{s.serialNumber}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                return null;
+              })()}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -3572,7 +4327,14 @@ export default function WarehousesPage() {
 
               {/* Line Items Table */}
               <div className="space-y-2">
-                <h3 className="font-bold text-gray-900 text-xs">Transferred Items</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-gray-900 text-xs">Transferred Items</h3>
+                  {transferDetail.status === "Draft" && (
+                    <span className="text-[11px] text-gray-500 italic">
+                      Allocate batch or serial identities before confirming draft
+                    </span>
+                  )}
+                </div>
                 <div className="border border-gray-200 rounded-lg overflow-hidden">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-gray-50 text-gray-600 border-b">
@@ -3583,20 +4345,217 @@ export default function WarehousesPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      {(transferDetail.items || []).map((item) => (
-                        <tr key={item.id}>
-                          <td className="p-2.5">
-                            <div className="font-semibold text-gray-900">{item.product.name}</div>
-                            <div className="font-mono text-[10px] text-gray-400">{item.product.sku}</div>
-                          </td>
-                          <td className="p-2.5 text-right font-bold text-blue-700">
-                            {Number(item.quantity).toLocaleString()} {item.unit}
-                          </td>
-                          <td className="p-2.5 text-gray-500">
-                            {item.notes || "—"}
-                          </td>
-                        </tr>
-                      ))}
+                      {(transferDetail.items || []).map((item) => {
+                        const mode = item.product?.trackingMode;
+                        const qtyNum = Number(item.quantity);
+                        const isCount = isCountBasedUnit(item.unit);
+                        const isDraft = transferDetail.status === "Draft";
+
+                        const currentAlloc = drawerTrackingAllocations[item.productId] || {
+                          batchAllocations: [],
+                          serialIds: [],
+                        };
+                        const availableBatches = drawerAvailableBatches[item.productId] || [];
+                        const availableSerials = drawerAvailableSerials[item.productId] || [];
+                        const batchSum = (currentAlloc.batchAllocations || []).reduce(
+                          (acc, b) => acc + (Number(b.quantity) || 0),
+                          0
+                        );
+
+                        return (
+                          <React.Fragment key={item.id}>
+                            <tr className="align-top">
+                              <td className="p-2.5">
+                                <div className="font-semibold text-gray-900 flex items-center gap-1.5">
+                                  {item.product.name}
+                                  {mode === "BATCH" && (
+                                    <Badge variant="neutral" className="text-[9px] bg-purple-50 text-purple-700 border-purple-200 py-0">
+                                      BATCH
+                                    </Badge>
+                                  )}
+                                  {mode === "SERIAL" && (
+                                    <Badge variant="neutral" className="text-[9px] bg-blue-50 text-blue-700 border-blue-200 py-0">
+                                      SERIAL
+                                    </Badge>
+                                  )}
+                                </div>
+                                <div className="font-mono text-[10px] text-gray-400">{item.product.sku}</div>
+                              </td>
+                              <td className="p-2.5 text-right font-bold text-blue-700">
+                                {Number(item.quantity).toLocaleString()} {item.unit}
+                              </td>
+                              <td className="p-2.5 text-gray-500">
+                                {item.notes || "—"}
+                              </td>
+                            </tr>
+
+                            {/* Draft Batch Allocation Controls */}
+                            {isDraft && mode === "BATCH" && (
+                              <tr className="bg-purple-50/30">
+                                <td colSpan={3} className="px-3 py-2 border-t border-purple-100">
+                                  <div className="p-2 bg-purple-50/70 border border-purple-200 rounded text-[11px] space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-semibold text-purple-900 flex items-center gap-1">
+                                        <Layers className="w-3 h-3 text-purple-700" /> Allocate Batches ({transferDetail.sourceWarehouse?.name})
+                                      </span>
+                                      <span
+                                        className={`text-[10px] font-bold ${
+                                          batchSum === qtyNum ? "text-emerald-700" : "text-amber-800"
+                                        }`}
+                                      >
+                                        Allocated: {batchSum} / {qtyNum} {item.unit}
+                                      </span>
+                                    </div>
+                                    {availableBatches.length === 0 ? (
+                                      <p className="text-amber-700 italic text-[11px]">
+                                        No batches available in {transferDetail.sourceWarehouse?.name || "source warehouse"}.
+                                      </p>
+                                    ) : (
+                                      <div className="space-y-1 max-h-36 overflow-y-auto">
+                                        {availableBatches.map((b) => {
+                                          const alloc =
+                                            currentAlloc.batchAllocations.find((a) => a.batchId === b.id)?.quantity || "";
+                                          return (
+                                            <div
+                                              key={b.id}
+                                              className="flex items-center justify-between gap-2 bg-white/90 p-1.5 rounded border border-purple-100"
+                                            >
+                                              <div className="truncate">
+                                                <span className="font-medium text-purple-950">Lot: {b.lotNumber}</span>
+                                                <span className="text-gray-500 ml-1.5 text-[10px]">
+                                                  (Available: {b.quantity} {item.unit})
+                                                </span>
+                                                {b.expirationDate && (
+                                                  <span className="text-gray-400 ml-1.5 text-[10px]">
+                                                    Exp: {new Date(b.expirationDate).toLocaleDateString()}
+                                                  </span>
+                                                )}
+                                              </div>
+                                              <input
+                                                type="number"
+                                                min={0}
+                                                max={b.quantity}
+                                                step={isCount ? 1 : "any"}
+                                                placeholder="0"
+                                                value={alloc}
+                                                onChange={(e) => {
+                                                  const val = Math.max(0, Number(e.target.value) || 0);
+                                                  const updatedAlloc = [
+                                                    ...currentAlloc.batchAllocations.filter((a) => a.batchId !== b.id),
+                                                  ];
+                                                  if (val > 0) updatedAlloc.push({ batchId: b.id, quantity: val });
+                                                  setDrawerTrackingAllocations((prev) => ({
+                                                    ...prev,
+                                                    [item.productId]: {
+                                                      ...currentAlloc,
+                                                      batchAllocations: updatedAlloc,
+                                                    },
+                                                  }));
+                                                }}
+                                                className="w-24 border border-purple-300 rounded px-1.5 py-0.5 text-right font-mono text-xs"
+                                              />
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+
+                            {/* Draft Serial Selection Controls */}
+                            {isDraft && mode === "SERIAL" && (
+                              <tr className="bg-blue-50/30">
+                                <td colSpan={3} className="px-3 py-2 border-t border-blue-100">
+                                  <div className="p-2 bg-blue-50/70 border border-blue-200 rounded text-[11px] space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-semibold text-blue-900 flex items-center gap-1">
+                                        <Barcode className="w-3 h-3 text-blue-700" /> Select Serials ({transferDetail.sourceWarehouse?.name})
+                                      </span>
+                                      <span
+                                        className={`text-[10px] font-bold ${
+                                          currentAlloc.serialIds.length === qtyNum ? "text-emerald-700" : "text-amber-800"
+                                        }`}
+                                      >
+                                        Selected: {currentAlloc.serialIds.length} / {qtyNum} serials
+                                      </span>
+                                    </div>
+                                    {availableSerials.length === 0 ? (
+                                      <p className="text-amber-700 italic text-[11px]">
+                                        No available serial numbers found in {transferDetail.sourceWarehouse?.name || "source warehouse"}.
+                                      </p>
+                                    ) : (
+                                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto">
+                                        {availableSerials.map((s) => {
+                                          const isSelected = currentAlloc.serialIds.includes(s.id);
+                                          return (
+                                            <label
+                                              key={s.id}
+                                              className={`flex items-center gap-1.5 p-1 rounded border cursor-pointer ${
+                                                isSelected
+                                                  ? "bg-blue-100/80 border-blue-300 font-medium text-blue-950"
+                                                  : "bg-white/90 border-gray-200 text-gray-700"
+                                              }`}
+                                            >
+                                              <input
+                                                type="checkbox"
+                                                checked={isSelected}
+                                                onChange={(e) => {
+                                                  const updated = e.target.checked
+                                                    ? [...currentAlloc.serialIds, s.id]
+                                                    : currentAlloc.serialIds.filter((id) => id !== s.id);
+                                                  setDrawerTrackingAllocations((prev) => ({
+                                                    ...prev,
+                                                    [item.productId]: {
+                                                      ...currentAlloc,
+                                                      serialIds: updated,
+                                                    },
+                                                  }));
+                                                }}
+                                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                              />
+                                              <span className="truncate font-mono text-[10px]">{s.serialNumber}</span>
+                                            </label>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+
+                            {/* Confirmed / Recorded Tracking Details */}
+                            {!isDraft && item.tracking && (
+                              <tr className="bg-gray-50/50">
+                                <td colSpan={3} className="px-3 py-1.5 border-t border-gray-100 text-[11px]">
+                                  {item.tracking.batchAllocations && item.tracking.batchAllocations.length > 0 && (
+                                    <div className="flex items-center gap-2 text-purple-900">
+                                      <span className="font-semibold">Batch Allocations:</span>
+                                      {item.tracking.batchAllocations.map((b: any, bi: number) => (
+                                        <span key={bi} className="font-mono bg-purple-100 px-1.5 py-0.5 rounded text-[10px]">
+                                          Qty: {b.quantity}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                  {item.tracking.serialNumbers && item.tracking.serialNumbers.length > 0 && (
+                                    <div className="flex items-center gap-1 text-blue-900 flex-wrap">
+                                      <span className="font-semibold">Serials:</span>
+                                      {item.tracking.serialNumbers.map((sn: string, si: number) => (
+                                        <span key={si} className="font-mono bg-blue-100 px-1.5 py-0.5 rounded text-[10px]">
+                                          {sn}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -3611,7 +4570,7 @@ export default function WarehousesPage() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleDeleteTransfer(transferDetail.id)}
-                    disabled={actionInProgress}
+                    disabled={actionInProgress || drawerSavingTracking}
                     className="text-xs text-rose-600 border-rose-200 hover:bg-rose-50"
                   >
                     Delete Draft
@@ -3626,15 +4585,24 @@ export default function WarehousesPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => handleCancelTransfer(transferDetail.id)}
-                      disabled={actionInProgress}
+                      disabled={actionInProgress || drawerSavingTracking}
                       className="text-xs"
                     >
                       Cancel
                     </Button>
                     <Button
                       size="sm"
+                      variant="outline"
+                      onClick={() => handleSaveTransferTracking(transferDetail.id)}
+                      disabled={actionInProgress || drawerSavingTracking}
+                      className="text-xs text-blue-700 border-blue-200 hover:bg-blue-50"
+                    >
+                      {drawerSavingTracking ? "Saving..." : "Save Allocations"}
+                    </Button>
+                    <Button
+                      size="sm"
                       onClick={() => handleConfirmTransfer(transferDetail.id)}
-                      disabled={actionInProgress}
+                      disabled={actionInProgress || drawerSavingTracking}
                       className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                       Confirm Transfer
@@ -3776,6 +4744,44 @@ export default function WarehousesPage() {
                     Notes
                   </p>
                   <p className="text-gray-700">{adjustmentDetail.notes}</p>
+                </div>
+              )}
+
+              {adjustmentDetail.tracking && (
+                <div className="p-3 bg-purple-50/50 border border-purple-200 rounded-lg text-xs space-y-1">
+                  <p className="text-[10px] font-bold text-purple-900 uppercase tracking-wider">
+                    Tracking Identity
+                  </p>
+                  {adjustmentDetail.tracking.batch && (
+                    <div className="text-purple-950 font-medium">
+                      Batch Lot: <span className="font-mono">{adjustmentDetail.tracking.batch.lotNumber}</span>
+                    </div>
+                  )}
+                  {adjustmentDetail.tracking.batchId && (
+                    <div className="text-purple-950 font-medium">
+                      Batch ID: <span className="font-mono">{adjustmentDetail.tracking.batchId}</span>
+                    </div>
+                  )}
+                  {adjustmentDetail.tracking.serialNumbers && adjustmentDetail.tracking.serialNumbers.length > 0 && (
+                    <div className="text-blue-950 font-medium flex items-center gap-1 flex-wrap">
+                      <span>Serials:</span>
+                      {adjustmentDetail.tracking.serialNumbers.map((s, idx) => (
+                        <span key={idx} className="font-mono bg-blue-100 px-1 py-0.5 rounded text-[10px]">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {adjustmentDetail.tracking.serialIds && adjustmentDetail.tracking.serialIds.length > 0 && (
+                    <div className="text-blue-950 font-medium flex items-center gap-1 flex-wrap">
+                      <span>Serial IDs:</span>
+                      {adjustmentDetail.tracking.serialIds.map((s, idx) => (
+                        <span key={idx} className="font-mono bg-blue-100 px-1 py-0.5 rounded text-[10px]">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
