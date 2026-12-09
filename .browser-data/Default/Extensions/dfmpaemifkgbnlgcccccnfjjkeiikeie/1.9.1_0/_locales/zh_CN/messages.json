@@ -1,0 +1,11 @@
+{
+   "description": {
+      "message": "AudioStudio 创建和编辑音频和音乐在线"
+   },
+   "new_creapp": {
+      "message": "打开 AudioStudio 音频编辑器"
+   },
+   "title": {
+      "message": "音频编辑器和音乐编辑器 AudioStudio"
+   }
+}

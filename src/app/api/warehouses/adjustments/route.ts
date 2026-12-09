@@ -102,7 +102,13 @@ export async function POST(req: NextRequest) {
       if (!body.id) {
         return NextResponse.json({ success: false, error: "Adjustment ID is required for confirmation." }, { status: 400 });
       }
-      const result = await confirmWarehouseStockAdjustment(body.id);
+      const trackingOpts = body.trackingOptions || (body.batchId || body.batch || body.serialNumbers || body.serialIds ? {
+        batchId: body.batchId,
+        batch: body.batch,
+        serialNumbers: body.serialNumbers,
+        serialIds: body.serialIds,
+      } : undefined);
+      const result = await confirmWarehouseStockAdjustment(body.id, trackingOpts);
       return NextResponse.json({
         success: true,
         message: `Stock adjustment "${result.adjustment.adjustmentNumber}" confirmed successfully.`,
@@ -146,8 +152,49 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    if (body.action === "update-tracking" || body.action === "update") {
+      if (!body.id) {
+        return NextResponse.json({ success: false, error: "Adjustment ID is required for update." }, { status: 400 });
+      }
+      const adj = await prisma.warehouseStockAdjustment.findUnique({ where: { id: body.id } });
+      if (!adj) return NextResponse.json({ success: false, error: "Adjustment not found." }, { status: 404 });
+      if (adj.status !== "Draft") return NextResponse.json({ success: false, error: "Only draft adjustments can be updated." }, { status: 400 });
+      
+      let existingNote = adj.notes || "";
+      if (existingNote.startsWith("{")) {
+        try {
+          const parsed = JSON.parse(existingNote);
+          if (parsed && typeof parsed === "object" && "note" in parsed) existingNote = parsed.note;
+        } catch {}
+      }
+      const trackingOpts = body.trackingOptions || (body.batchId || body.batch || body.serialNumbers || body.serialIds ? {
+        batchId: body.batchId,
+        batch: body.batch,
+        serialNumbers: body.serialNumbers,
+        serialIds: body.serialIds,
+      } : undefined);
+      
+      const newNotes = trackingOpts ? JSON.stringify({
+        note: existingNote,
+        tracking: trackingOpts,
+      }) : existingNote;
+
+      const updated = await prisma.warehouseStockAdjustment.update({
+        where: { id: body.id },
+        data: { notes: newNotes },
+      });
+      return NextResponse.json({ success: true, message: "Adjustment tracking updated successfully.", data: updated });
+    }
+
     // Standard draft creation
     const adjustmentType = body.adjustmentType || body.type;
+    const trackingOptions = body.trackingOptions || (body.batchId || body.batch || body.serialNumbers || body.serialIds ? {
+      batchId: body.batchId,
+      batch: body.batch,
+      serialNumbers: body.serialNumbers,
+      serialIds: body.serialIds,
+    } : undefined);
+
     const adjustment = await createWarehouseStockAdjustment({
       businessId,
       warehouseId: body.warehouseId,
@@ -157,10 +204,11 @@ export async function POST(req: NextRequest) {
       reason: body.reason,
       notes: body.notes,
       adjustmentDate: body.adjustmentDate,
+      trackingOptions,
     });
 
     if (body.confirmImmediately) {
-      const confirmedResult = await confirmWarehouseStockAdjustment(adjustment.id);
+      const confirmedResult = await confirmWarehouseStockAdjustment(adjustment.id, trackingOptions);
       return NextResponse.json(
         {
           success: true,

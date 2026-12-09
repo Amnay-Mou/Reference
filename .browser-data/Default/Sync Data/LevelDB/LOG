@@ -1,0 +1,5 @@
+2026/10/21-18:49:12.585 3df6 Creating DB /home/amnay/refrens-reconstruction/.browser-data/Default/Sync Data/LevelDB since it was missing.
+2026/10/21-18:49:12.588 3df6 Reusing MANIFEST /home/amnay/refrens-reconstruction/.browser-data/Default/Sync Data/LevelDB/MANIFEST-000001
+2026/10/21-18:51:22.681 3dfd Level-0 table #5: started
+2026/10/21-18:51:22.687 3dfd Level-0 table #5: 229722 bytes OK
+2026/10/21-18:51:22.690 3dfd Delete type=0 #3

@@ -24,6 +24,7 @@ import {
   AlertCircle,
   Package,
   RotateCcw,
+  Repeat,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -482,6 +483,13 @@ export default function InvoicesPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link href="/invoices/recurring">
+            <Button variant="secondary" size="sm" className="border-purple-200 text-purple-700 hover:bg-purple-50">
+              <Repeat className="w-3.5 h-3.5 mr-1 text-purple-600" />
+              <span>Recurring Invoices</span>
+            </Button>
+          </Link>
+
           <Button variant="secondary" size="sm" onClick={handleExportCSV}>
             <Download className="w-3.5 h-3.5 mr-1 text-text-secondary" />
             <span>Export CSV</span>

@@ -1,0 +1,353 @@
+{
+   "InappropriateContent": {
+      "message": "Inappropriate content"
+   },
+   "WhatsWrong": {
+      "message": "What’s wrong?"
+   },
+   "allOtherStyles": {
+      "message": "All The Other Styles"
+   },
+   "appDesc": {
+      "message": "With hundreds of thousands of themes, skins & free backgrounds, you can customize any website with your own color scheme in a click."
+   },
+   "appName": {
+      "message": "Stylish - Custom themes for any website"
+   },
+   "browseMore": {
+      "message": "Browse more!"
+   },
+   "checkOutMoreStyles": {
+      "message": "Check out more styles on our website"
+   },
+   "createNewStyle": {
+      "message": "Create new style"
+   },
+   "currentWebsite": {
+      "message": "Current Website"
+   },
+   "didNotFind": {
+      "message": "Didn't find what I was looking for"
+   },
+   "didNotFindSomethingYouLike": {
+      "message": "Didn't find something you like?"
+   },
+   "editedStyleLabel": {
+      "message": "Edited"
+   },
+   "editor": {
+      "message": "Editor"
+   },
+   "editorNewStyle": {
+      "message": "New Style"
+   },
+   "editorPreview": {
+      "message": "Preview"
+   },
+   "editorRollback": {
+      "message": "Rollback"
+   },
+   "editorRollbackTooltip": {
+      "message": "Rollback to last saved version"
+   },
+   "editorSave": {
+      "message": "save"
+   },
+   "editorStyleNamePlaceholder": {
+      "message": "Name your style"
+   },
+   "enableAllStyles": {
+      "message": "Enable All Styles"
+   },
+   "enjoyingStylish": {
+      "message": "Enjoyin’ Stylish?"
+   },
+   "gallery": {
+      "message": "Gallery"
+   },
+   "galleryPersonalisationTooltip": {
+      "message": "Personalised based on websites you visit and AI inputs and outputs"
+   },
+   "generalError": {
+      "message": "An error occurred, please try later"
+   },
+   "getHelp": {
+      "message": "Get help"
+   },
+   "getStylesFromUserStyles": {
+      "message": "Get styles on userstyles.org"
+   },
+   "haveAlook": {
+      "message": "Have a look"
+   },
+   "howCanWeBetter": {
+      "message": "How can we do better..."
+   },
+   "howIs": {
+      "message": "How’s"
+   },
+   "iKnowCSS": {
+      "message": "I Know CSS"
+   },
+   "login": {
+      "message": "Login"
+   },
+   "logout": {
+      "message": "Logout"
+   },
+   "look": {
+      "message": "look"
+   },
+   "lotsOf": {
+      "message": "Lots of"
+   },
+   "menuShowBadge": {
+      "message": "Show active style count"
+   },
+   "myStyles": {
+      "message": "My Styles"
+   },
+   "noStylesFoundSubtitle1": {
+      "message": "But don’t just stand there."
+   },
+   "noStylesFoundSubtitle2": {
+      "message": "MAKE ONE!"
+   },
+   "noStylesFoundTitle1": {
+      "message": "NO STYLES"
+   },
+   "noStylesFoundTitle2": {
+      "message": "FOR *THIS* SITE"
+   },
+   "noStylesMessage": {
+      "message": "No Styles Installed"
+   },
+   "off": {
+      "message": "OFF"
+   },
+   "on": {
+      "message": "ON"
+   },
+   "oneClickWidgetCheckThisOne": {
+      "message": "Check this one out !"
+   },
+   "oneClickWidgetDoNotShowAgain": {
+      "message": "Do not show this again"
+   },
+   "oneClickWidgetGood": {
+      "message": "gooooood"
+   },
+   "oneClickWidgetIsThere": {
+      "message": "is there"
+   },
+   "oneClickWidgetLooking": {
+      "message": "Looking"
+   },
+   "oneClickWidgetLooks": {
+      "message": "Looks"
+   },
+   "oneClickWidgetMenuTitle": {
+      "message": "Suggestions Settings"
+   },
+   "oneClickWidgetMuteForPeriod": {
+      "message": "Mute for two weeks"
+   },
+   "oneClickWidgetMuteForSite": {
+      "message": "Mute for this site"
+   },
+   "oneClickWidgetNewDay": {
+      "message": "A new day"
+   },
+   "oneClickWidgetNewStyle": {
+      "message": "A new style!"
+   },
+   "oneClickWidgetSeeWhatElse": {
+      "message": "See what else"
+   },
+   "oneClickWidgetShowMeMore": {
+      "message": "Show me more"
+   },
+   "oneClickWidgetStyleUp": {
+      "message": "Style Up"
+   },
+   "oneClickWidgetThisPage": {
+      "message": "this page!"
+   },
+   "oneClickWidgetTryItOut": {
+      "message": "Try it out"
+   },
+   "privacyPolicyUpdateClose": {
+      "message": "OK"
+   },
+   "privacyPolicyUpdateLink": {
+      "message": "here"
+   },
+   "privacyPolicyUpdateMessage": {
+      "message": "We updated our Privacy Policy. Please review the latest version "
+   },
+   "privateStyleLabel": {
+      "message": "Private"
+   },
+   "rateStylish": {
+      "message": "Rate Stylish"
+   },
+   "rateUs": {
+      "message": "Rate us"
+   },
+   "readPrivacy": {
+      "message": "Read the privacy policy"
+   },
+   "seeAllStyles": {
+      "message": "See all styles"
+   },
+   "sendBrowsingDataToStylish": {
+      "message": "Send de-identified browsing data to Stylish to access style suggestions through the toolbar menu"
+   },
+   "serpChipThemesAvailable": {
+      "message": "$count$ Stylish styles available",
+      "placeholders": {
+         "count": {
+            "content": "$1"
+         }
+      }
+   },
+   "serpClose": {
+      "message": "Close"
+   },
+   "serpThemeListActivate": {
+      "message": "Activate"
+   },
+   "serpThemeListActive": {
+      "message": "Active"
+   },
+   "serpThemeListInstall": {
+      "message": "Install"
+   },
+   "serpThemeListMetaAvailable": {
+      "message": "$totalCount$ styles available",
+      "placeholders": {
+         "totalCount": {
+            "content": "$1"
+         }
+      }
+   },
+   "serpThemeListMetaAvailableShort": {
+      "message": "$totalCount$ available",
+      "placeholders": {
+         "totalCount": {
+            "content": "$1"
+         }
+      }
+   },
+   "serpThemeListMetaStyleActive": {
+      "message": "Style active"
+   },
+   "serpThemeListMetaStylesActive": {
+      "message": "$count$ styles active",
+      "placeholders": {
+         "count": {
+            "content": "$1"
+         }
+      }
+   },
+   "serpThemeListMetaWithInstalled": {
+      "message": "$installedCount$ in your list · $totalCount$ available",
+      "placeholders": {
+         "installedCount": {
+            "content": "$1"
+         },
+         "totalCount": {
+            "content": "$2"
+         }
+      }
+   },
+   "settings": {
+      "message": "Settings"
+   },
+   "showMe": {
+      "message": "Show Me!"
+   },
+   "showNumberOfStylesBadge": {
+      "message": "Show number of styles active for the current site on the toolbar button"
+   },
+   "showOneClickInstallWidget": {
+      "message": "Show website suggestions widget"
+   },
+   "shuffle": {
+      "message": "Shuffle"
+   },
+   "spreadTheWord": {
+      "message": "Spread the word why don’t cha"
+   },
+   "styleNotWorking": {
+      "message": "Style not working"
+   },
+   "stylesInstalledToday": {
+      "message": "Styles installed today!"
+   },
+   "stylishExtensionStatus": {
+      "message": "Stylish extension - $status$",
+      "placeholders": {
+         "status": {
+            "content": "$1"
+         }
+      }
+   },
+   "stylishOptions": {
+      "message": "Stylish Options"
+   },
+   "submitFeedback": {
+      "message": "Submit Feedback"
+   },
+   "thankYou": {
+      "message": "Thank you"
+   },
+   "thankYouText": {
+      "message": "We’re doing all that we can to improve stylish for the community"
+   },
+   "thanks": {
+      "message": "Thanks!"
+   },
+   "theNew": {
+      "message": "the new"
+   },
+   "thereIsBug": {
+      "message": "There's a bug"
+   },
+   "toTheSite": {
+      "message": "To the site"
+   },
+   "tooComplicated": {
+      "message": "Too complicated"
+   },
+   "tryIt": {
+      "message": "Try it"
+   },
+   "tryThisStyle": {
+      "message": "Try this style!"
+   },
+   "turnStyleOn": {
+      "message": "Add style"
+   },
+   "unsupportedButtonText": {
+      "message": "Meh"
+   },
+   "unsupportedViewSubtitle": {
+      "message": "*Not you. Chrome.*\u003Cbr/>Stylish can’t run on\u003Cbr/>some pages, Looks like\u003Cbr/>this is one of them."
+   },
+   "unsupportedViewTitle": {
+      "message": "Oh. Party Poopers"
+   },
+   "whatsNewItem_1": {
+      "message": "Suggested styles\u003Cbr/>just for you!"
+   },
+   "whatsNewItem_2": {
+      "message": "'Inspector' feature \u003Cbr/>to import CSS code"
+   },
+   "whatsNewItem_3": {
+      "message": "Coming soon: dynamic styles!"
+   },
+   "whatsNewTitle": {
+      "message": "What's New!"
+   }
+}

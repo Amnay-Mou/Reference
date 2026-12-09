@@ -80,6 +80,11 @@ export interface CreateTransferItemInput {
   quantity: number;
   unit?: string | null;
   notes?: string | null;
+  tracking?: {
+    batchAllocations?: Array<{ batchId: string; quantity: number }>;
+    serialNumbers?: string[];
+    serialIds?: string[];
+  };
 }
 
 export interface CreateTransferInput {
@@ -90,6 +95,8 @@ export interface CreateTransferInput {
   reference?: string | null;
   notes?: string | null;
   items: CreateTransferItemInput[];
+  itemTracking?: Record<string, { batchAllocations?: Array<{ batchId: string; quantity: number }>; serialNumbers?: string[]; serialIds?: string[] }>;
+  confirmImmediately?: boolean;
 }
 
 export interface UpdateTransferInput {
@@ -115,6 +122,18 @@ export interface CreateAdjustmentInput {
   reason: string;
   notes?: string | null;
   adjustmentDate?: Date | string;
+  trackingOptions?: {
+    batchId?: string;
+    batch?: {
+      lotNumber: string;
+      manufactureDate?: Date | string | null;
+      expirationDate?: Date | string | null;
+      supplierReference?: string | null;
+      notes?: string | null;
+    };
+    serialNumbers?: string[];
+    serialIds?: string[];
+  };
 }
 
 export interface UpdateAdjustmentInput {
@@ -910,11 +929,20 @@ export async function createWarehouseTransfer(
       );
     }
 
+    const trackingInfo = item.tracking || (data.itemTracking ? data.itemTracking[item.productId] : undefined);
+    let itemNotes = item.notes?.trim() || null;
+    if (trackingInfo && (trackingInfo.batchAllocations?.length || trackingInfo.serialIds?.length || trackingInfo.serialNumbers?.length)) {
+      itemNotes = JSON.stringify({
+        note: itemNotes || "",
+        tracking: trackingInfo,
+      });
+    }
+
     validatedItems.push({
       productId: product.id,
       quantity: Math.round(qty * 100) / 100,
       unit: product.unit,
-      notes: item.notes?.trim() || null,
+      notes: itemNotes,
     });
   }
 
@@ -947,6 +975,11 @@ export async function createWarehouseTransfer(
       destinationWarehouse: true,
     },
   });
+
+  if (data.confirmImmediately) {
+    const confirmed = await confirmWarehouseTransfer(transfer.id, data.itemTracking, db);
+    return confirmed;
+  }
 
   return transfer;
 }
@@ -1079,9 +1112,23 @@ export async function confirmWarehouseTransfer(
       }
 
       // Process Batch & Serial Tracking
-      const trackingForProduct = itemTracking
+      let trackingForProduct = itemTracking
         ? itemTracking[item.productId] || itemTracking[item.id]
         : undefined;
+
+      if (!trackingForProduct && item.notes) {
+        try {
+          const parsed = JSON.parse(item.notes);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.tracking) {
+              trackingForProduct = parsed.tracking;
+            } else if (parsed.batchAllocations || parsed.serialIds || parsed.serialNumbers) {
+              trackingForProduct = parsed;
+            }
+          }
+        } catch {}
+      }
+
       await processTransferTracking(
         {
           businessId: transfer.businessId,
@@ -1366,7 +1413,7 @@ export async function listWarehouseTransfers(
       items: {
         include: {
           product: {
-            select: { id: true, name: true, sku: true, unit: true },
+            select: { id: true, name: true, sku: true, unit: true, trackingMode: true, trackingAllocated: true },
           },
         },
       },
@@ -1388,13 +1435,13 @@ export async function getWarehouseTransfer(
 
   if (!db.warehouseTransfer) return null;
 
-  return await db.warehouseTransfer.findUnique({
+  const transfer = await db.warehouseTransfer.findUnique({
     where: { id: transferId },
     include: {
       items: {
         include: {
           product: {
-            select: { id: true, name: true, sku: true, unit: true, category: true },
+            select: { id: true, name: true, sku: true, unit: true, category: true, trackingMode: true, trackingAllocated: true },
           },
         },
       },
@@ -1402,6 +1449,84 @@ export async function getWarehouseTransfer(
       destinationWarehouse: true,
     },
   });
+
+  if (!transfer) return null;
+
+  const normalizedItems = transfer.items.map((it: any) => {
+    let cleanNotes = it.notes;
+    let tracking: any = null;
+    if (it.notes && it.notes.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(it.notes);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.tracking) {
+            tracking = parsed.tracking;
+            cleanNotes = parsed.note || null;
+          } else if (parsed.batchAllocations || parsed.serialIds || parsed.serialNumbers) {
+            tracking = parsed;
+            cleanNotes = null;
+          }
+        }
+      } catch {}
+    }
+    return {
+      ...it,
+      notes: cleanNotes,
+      tracking,
+    };
+  });
+
+  return {
+    ...transfer,
+    items: normalizedItems,
+  };
+}
+
+/**
+ * Updates draft tracking allocations on a warehouse transfer without confirming it.
+ */
+export async function updateWarehouseTransferTracking(
+  transferId: string,
+  itemTracking: Record<string, { batchAllocations?: Array<{ batchId: string; quantity: number }>; serialNumbers?: string[]; serialIds?: string[] }>,
+  client?: PrismaClient | any
+) {
+  const db = getDb(client);
+  const transfer = await db.warehouseTransfer.findUnique({
+    where: { id: transferId },
+    include: { items: true },
+  });
+
+  if (!transfer) throw new Error("Warehouse transfer not found.");
+  if (transfer.status !== "Draft") {
+    throw new Error("Only Draft warehouse transfers can have tracking allocations updated.");
+  }
+
+  for (const it of transfer.items) {
+    const tracking = itemTracking[it.productId] || itemTracking[it.id];
+    if (tracking) {
+      let existingNote = it.notes || "";
+      if (existingNote.startsWith("{")) {
+        try {
+          const parsed = JSON.parse(existingNote);
+          if (parsed && typeof parsed === "object" && "note" in parsed) {
+            existingNote = parsed.note;
+          }
+        } catch {}
+      }
+
+      const newNotes = JSON.stringify({
+        note: existingNote,
+        tracking,
+      });
+
+      await db.warehouseTransferItem.update({
+        where: { id: it.id },
+        data: { notes: newNotes },
+      });
+    }
+  }
+
+  return await getWarehouseTransfer(transferId, db);
 }
 
 // ===========================================================================
@@ -1503,6 +1628,14 @@ export async function createWarehouseStockAdjustment(
 
   const adjustmentNumber = await generateNextAdjustmentNumber(data.businessId, db);
 
+  let notesToStore = data.notes?.trim() || null;
+  if (data.trackingOptions && Object.keys(data.trackingOptions).length > 0) {
+    notesToStore = JSON.stringify({
+      note: notesToStore || "",
+      tracking: data.trackingOptions,
+    });
+  }
+
   const adjustment = await db.warehouseStockAdjustment.create({
     data: {
       businessId: data.businessId,
@@ -1513,7 +1646,7 @@ export async function createWarehouseStockAdjustment(
       quantity: Math.round(qty * 100) / 100,
       unit: product.unit,
       reason: cleanReason,
-      notes: data.notes?.trim() || null,
+      notes: notesToStore,
       status: "Draft",
       adjustmentDate: data.adjustmentDate ? new Date(data.adjustmentDate) : new Date(),
     },
@@ -1660,6 +1793,16 @@ export async function confirmWarehouseStockAdjustment(
     });
 
     // Process Batch & Serial Tracking
+    let resolvedTracking = trackingOptions;
+    if (!resolvedTracking && adjustment.notes) {
+      try {
+        const parsed = JSON.parse(adjustment.notes);
+        if (parsed && typeof parsed === "object") {
+          resolvedTracking = parsed.tracking || parsed;
+        }
+      } catch {}
+    }
+
     await processAdjustmentTracking(
       {
         businessId: adjustment.businessId,
@@ -1669,10 +1812,10 @@ export async function confirmWarehouseStockAdjustment(
         quantity: qty,
         adjustmentNumber: adjustment.adjustmentNumber,
         stockMovementId: movement.id,
-        batchId: trackingOptions?.batchId,
-        batch: trackingOptions?.batch,
-        serialNumbers: trackingOptions?.serialNumbers,
-        serialIds: trackingOptions?.serialIds,
+        batchId: resolvedTracking?.batchId,
+        batch: resolvedTracking?.batch,
+        serialNumbers: resolvedTracking?.serialNumbers,
+        serialIds: resolvedTracking?.serialIds,
       },
       tx
     );
@@ -1965,7 +2108,7 @@ export async function listWarehouseStockAdjustments(
     where: whereClause,
     include: {
       warehouse: { select: { id: true, name: true, code: true, city: true } },
-      product: { select: { id: true, name: true, sku: true, unit: true, category: true, stockQuantity: true } },
+      product: { select: { id: true, name: true, sku: true, unit: true, category: true, stockQuantity: true, trackingMode: true, trackingAllocated: true } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -1982,11 +2125,36 @@ export async function getWarehouseStockAdjustment(
 
   if (!db.warehouseStockAdjustment) return null;
 
-  return await db.warehouseStockAdjustment.findUnique({
+  const adjustment = await db.warehouseStockAdjustment.findUnique({
     where: { id: adjustmentId },
     include: {
       warehouse: true,
       product: true,
     },
   });
+
+  if (!adjustment) return null;
+
+  let cleanNotes = adjustment.notes;
+  let tracking: any = null;
+  if (adjustment.notes && adjustment.notes.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(adjustment.notes);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.tracking) {
+          tracking = parsed.tracking;
+          cleanNotes = parsed.note || null;
+        } else if (parsed.batchId || parsed.serialIds || parsed.serialNumbers || parsed.batch) {
+          tracking = parsed;
+          cleanNotes = null;
+        }
+      }
+    } catch {}
+  }
+
+  return {
+    ...adjustment,
+    notes: cleanNotes,
+    tracking,
+  };
 }

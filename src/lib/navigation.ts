@@ -41,6 +41,7 @@ export const navigationConfig: NavGroup[] = [
       { name: "Quotation & Estimates", href: "/quotations" },
       { name: "Proforma Invoices", href: "/proforma-invoices" },
       { name: "Invoices", href: "/invoices" },
+      { name: "Recurring Invoices", href: "/invoices/recurring" },
       { name: "Payment Receipts", href: "/payment-receipts" },
       { name: "Sales Orders", href: "/sales-orders" },
       { name: "Delivery Challans", href: "/delivery-challans" },

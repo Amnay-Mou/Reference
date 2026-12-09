@@ -58,42 +58,56 @@ flowchart TD
 
 ---
 
-### Phase 2 — App Shell & Refrens Design System (Priority 1)
+### Phase 2 — App Shell & Refrens Design System (Complete)
 **Goal**: Create a pixel-accurate app frame matching the Refrens workspace.
 
 - **Tasks**:
-  1. Initialize Next.js project with TypeScript, Tailwind CSS, and essential libraries.
-  2. Implement global typography (`Inter`), CSS variables, color tokens, and utility classes.
-  3. Build the responsive Sidebar Navigation:
-     - Profile header ("Amnay all", Basic Plan badge, business avatar).
-     - Accordion menus (Sales & Invoices, Purchases & Expenses, Accounting, Settings).
-     - Active route highlighting and badge counts.
-  4. Build the Topbar:
-     - Global search button (`Search… Ctrl K`) with keyboard modal trigger.
-     - Notifications bell and trial badge pill.
-     - Onboarding progress indicator (`0/5 Set up your business`).
-  5. Build reusable UI components:
-     - Buttons (Primary Purple `#7D3BDF`, Secondary Outline, Danger, Ghost).
-     - Data Table component (with checkbox selection, sortable columns, empty state, pagination).
-     - Slide-over Drawer / Modal component for forms.
-     - Status Badges (`Draft`, `Sent`, `Paid`, `Partially Paid`, `Overdue`, `Accepted`).
+  1. [x] **Step 2.1: Next.js Layout Shell & Refrens Theme Tokens**:
+     - Initialized Next.js project with TypeScript, Tailwind CSS, and essential libraries.
+     - Implemented global typography (`Inter`), CSS variables, color tokens (`#7D3BDF` Brand Purple, `#6932BB` Topbar, `#E6007B` Accent), and utility classes (`tailwind.config.ts`, `globals.css`).
+  2. [x] **Step 2.2: Refrens Left Sidebar Navigation**:
+     - Built responsive sidebar (`Sidebar.tsx`, `navigation.ts`) with workspace header ("Amnay all", Basic Plan badge, business avatar).
+     - Accordion menus (Dashboard, Contacts, Sales & Invoices, Purchases & Expenses, Accounting, CRM & Leads, Products & Inventory, Settings).
+     - Active route highlighting (`bg-brand-light text-brand-primary`) and dynamic badge pills (`PRO`, `New`).
+     - Bottom utility actions ("Invite Team Members", "Help & Support") and mobile collapse overlay.
+  3. [x] **Step 2.3: Topbar & Global Search Header**:
+     - Built sticky purple top navigation header (`TopNav.tsx`, `bg-brand-topbar`).
+     - Global search button with keyboard modal trigger (`Ctrl + K`).
+     - Notifications bell with unread badge counter (`10`).
+     - Onboarding progress indicator (`0/5 Set up your business`) and account manager pill (`Meet Vivek`).
+     - Workspace user profile dropdown with business name, plan tier, and account settings.
+  4. [x] **Step 2.4: Core UI Atoms & Molecules**:
+     - Button components (`Button.tsx`) with primary purple, secondary outline, ghost, accent, link variants, and pill option.
+     - Status Badges (`Badge.tsx`) with default, brand, trial, success, warning, neutral, info, danger variants.
+     - Card component (`Card.tsx`) with refined borders, shadows, and padding.
+     - Standardized data table and slide-over drawer patterns uniformly implemented across all domain pages using Tailwind primitives (note: generic standalone `Table.tsx` / `Drawer.tsx` components were not extracted into isolated UI library wrappers).
 
 ---
 
-### Phase 3 — Contacts CRM: Clients & Vendors (Priority 2)
+### Phase 3 — Contacts CRM: Clients & Vendors (Complete)
 **Goal**: Implement comprehensive client and supplier management.
 
 - **Tasks**:
-  1. Database Schema & API for Contacts (Clients, Vendors, Contact Persons).
-  2. Clients Directory View (`/clients`):
-     - Search, filter by status, sort by last communication date.
-     - Export to CSV action.
-  3. "Add Client" Slide-over Drawer:
-     - Tabbed/sectioned form: Basic Info, Contact Details, Billing & Shipping Address, Tax/PAN/GST IDs, Social links.
-     - Client currency and default payment terms.
-     - Client validation rules (email regex, phone formatting, required name).
-  4. Vendors Directory View (`/vendors`):
-     - Mirror client capabilities tailored for suppliers and expense payees.
+  1. [x] **Step 3.1: Contacts Navigation & Sub-routing**:
+     - Integrated contacts sub-routing into sidebar navigation (`/clients` and `/vendors`).
+     - Standardized breadcrumb and header layout matching Refrens specifications.
+  2. [x] **Step 3.2: Client Directory & Creation Flow**:
+     - Database schema & REST API for clients (`prisma/schema.prisma`, `GET/POST/PUT/DELETE /api/clients`).
+     - Clients Directory View (`/clients`) with live search, status filter (`Active`/`Inactive`), sorting, and multi-selection.
+     - Full RFC 4180 CSV export action (`refrens_clients.csv`).
+     - "Add / Edit Client" slide-over drawer: Basic Info (organization name, contact person), Contact Details (email, phone), Billing & Shipping Address (address, city, country defaulting to Morocco), Tax IDs (ICE / Tax ID), Client Currency (defaulting to business currency MAD), and notes.
+     - Strict server-side validation: required name, email regex formatting, and multi-tenant business isolation.
+     - Relational aggregation displaying linked invoices and quotations counts per client.
+  3. [x] **Step 3.3: Vendor Directory & Creation Flow**:
+     - Database schema & REST API for vendors (`prisma/schema.prisma`, `GET/POST/PUT/DELETE /api/vendors`).
+     - Vendors Directory View (`/vendors`) with keyword search, status filtering, category filtering, and sorting.
+     - Full RFC 4180 CSV export action (`refrens_vendors.csv`).
+     - "Add / Edit Vendor" slide-over drawer: Supplier name, contact person, email, phone, category (`Software & Cloud`, `Supplies`, `Legal & Accounting`, etc.), bank details (RIB / IBAN / Swift), tax ID, and vendor currency.
+     - Vendor Detail slide-over profile drawer showing historical expense bills, payment status, and cumulative spending aggregation.
+  4. [x] **Step 3.4: Cross-Module Contacts Integration**:
+     - Relational linkage of Clients to Invoices, Quotations, Payment Receipts, Sales Returns, Credit Notes, and Customer Refunds.
+     - Relational linkage of Vendors to Expenses, Payout Receipts, Purchase Orders, and Goods Receiving Notes (GRNs).
+     - Automated cascade and set-null safeguards preserving historical document integrity.
 
 ---
 
@@ -343,7 +357,7 @@ flowchart TD
 
 ---
 
-### Phase 8 — Advanced Inventory, Stock Automation & Sales Fulfillment (In Progress)
+### Phase 8 — Advanced Inventory, Stock Automation & Sales Fulfillment (Complete)
 **Goal**: Connect product catalog inventory directly with the sales lifecycle through controlled, atomic, and idempotent fulfillment.
 
 #### Step 1: Inventory Fulfillment Lifecycle & Stock Automation (Complete)
@@ -556,7 +570,7 @@ flowchart TD
   - 100% Zero-mutation verification on active database `prisma/dev.db`.
   - Clean Next.js production build (`npm run build`) succeeded across all 58 routes with 0 errors.
 
-#### Step 4: Multi-Warehouse Management & Batch Tracking (In Progress)
+#### Step 4: Multi-Warehouse Management & Batch Tracking (Complete)
 
 ##### Step 4.1: Warehouse Foundation & Location-Based Inventory (Complete)
 - [x] Data Model Design & Referential Integrity:
@@ -938,11 +952,171 @@ flowchart TD
   - TypeScript Compilation (`npx tsc --noEmit`): **0 errors**.
   - Next.js Production Build (`npm run build`): **All 61 routes compiled with 0 errors**.
   - Active Database Safety (`prisma/dev.db`): Baseline & Final SHA256 verified byte-for-byte identical (`e1d1b51e18a8bb43094d28e7a03f4aa851b665512776455e499d71de4a0887bf`). Zero live mutations executed.
-- **Live Database Repair Proposal Prepared**: Detailed, non-destructive SQL / Prisma plan to remove the single orphan `WarehouseStock` row (`cmwway8li00418sc5btug3p8r`) for `Serial Test Laptop` in `TestWH`, restoring live inventory to 100% synchronized state upon explicit user authorization.
+- **Live Database Repair & Synchronization Completed**: The guarded warehouse discrepancy repair was authorized and successfully executed. The single orphan `WarehouseStock` row (`cmwway8li00418sc5btug3p8r`) for `Serial Test Laptop` in `TestWH` was removed without affecting any other records. Live database inventory was verified at 100% synchronized state (`SUM(WarehouseStock) == Product.stockQuantity`, 0 variance, 0 negative stock), and invoice A00045 was subsequently fulfilled using serials `SER-TEST-001`, `SER-TEST-002`, and `SER-TEST-003` as user-confirmed.
+- **Database Schema Migration Status**: The SQL migrations documented for Step 4.3 (`StockMovement.warehouseId`, `GoodsReceivingNote.warehouseId`, `SalesReturn.warehouseId`) and Step 4.4 (`Product.trackingMode`, `InventoryBatch`, `WarehouseBatchStock`, `InventorySerial`, `InventoryTrackingEvent`) have been applied to the active database (verified via table schema inspection in `prisma/dev.db`), while application code maintains defensive fallback handlers (`P2021` / `P2022`) for maximum resiliency across testing environments.
+
+##### Step 4.4 UI Fix: Batch & Serial Warehouse Transfer and Stock Adjustment UI Controls (Complete — Fully Verified)
+- **Problem Statement**:
+  - In `Dashboard → Inventory → Warehouses & Multi-Location Inventory → Warehouse Transfers → New Transfer`, creating or confirming transfers for `BATCH` or `SERIAL` tracked products failed due to missing batch/serial allocation controls.
+  - Backend rejected confirmation with: `Cannot transfer BATCH-tracked product "Batch Test Product". Please specify batch allocations.`
+  - Existing draft transfer `WTR-00006` could not be confirmed due to missing tracking identities.
+  - The same absence of batch/serial identification controls existed in the Warehouse Stock Adjustments interface.
+- **Architectural Corrections & UI Implementations**:
+  1. **Transfer Creation Modal (`src/app/inventory/warehouses/page.tsx`)**:
+     - Product select dropdown exposes `[BATCH]` and `[SERIAL]` badges.
+     - **BATCH Allocation Panel**: Displays available batches in the selected origin warehouse with lot numbers, available stock in that warehouse, and expiry dates. Provides quantity input fields for allocating stock across multiple batches. Real-time summary validator enforces exact allocation sum == transfer quantity.
+     - **SERIAL Selection Panel**: Displays available serial numbers (`status: "Available"`) in the selected origin warehouse with multi-select checkboxes. Real-time summary validator enforces selected count == transfer quantity and rejects non-integer quantities for discrete count-based units.
+     - Origin warehouse change handler (`handleSourceWarehouseChange`) automatically clears stale allocations and reloads available batches/serials for all products in the form.
+     - Form submission constructs structured `itemTracking` dictionary with `batchAllocations` and `serialIds`.
+  2. **Transfer Detail Drawer (`src/app/inventory/warehouses/page.tsx`)**:
+     - For draft transfers (including existing user drafts like `WTR-00006`), displays interactive batch and serial allocation panels for each tracked item.
+     - Added "Save Allocations" button: calls POST `/api/warehouses/transfers` with `{ action: "update-tracking", id, itemTracking }` to persist allocations without confirming.
+     - Added validated "Confirm Transfer" button: validates that all tracked items have complete allocations matching line quantities before dispatching confirmation.
+     - For confirmed/reversed transfers, displays read-only tracking summaries (batch lots and serial numbers).
+  3. **Stock Adjustment Modal & Detail Drawer (`src/app/inventory/warehouses/page.tsx`)**:
+     - **BATCH Tracking**: For stock increases, provides toggle between selecting existing warehouse batch or creating a new batch with explicit lot number, expiry, and supplier reference. For stock decreases, requires selecting an existing batch in the warehouse.
+     - **SERIAL Tracking**: For stock increases, requires explicit unique serial numbers (no silent generation; validated count == adjustment quantity). For stock decreases, requires selecting existing Available serials.
+     - Adjustment Detail drawer displays full tracking identities (batch lot numbers, serial lists).
+  4. **Backend Services & API Pipelines (`src/lib/warehouse.ts`, `src/app/api/warehouses/transfers/route.ts`, `src/app/api/warehouses/adjustments/route.ts`)**:
+     - `CreateTransferInput` extended with optional `confirmImmediately`, `itemTracking`, and `items[].tracking`.
+     - `createWarehouseTransfer` serializes draft tracking allocations into item `notes` as JSON `{ note, tracking }`, preserving backward compatibility without database schema migrations.
+     - `confirmWarehouseTransfer` accepts `itemTracking` argument and automatically falls back to reading draft tracking allocations from `notes`.
+     - `updateWarehouseTransferTracking(transferId, itemTracking)` updates draft item notes without confirming.
+     - `confirmWarehouseStockAdjustment` accepts `trackingOptions` and falls back to `notes` tracking.
+     - `/api/warehouses/adjustments` accepts `confirm`, `confirmImmediately`, and `update-tracking` with `trackingOptions`.
+- **Verification & Safety Guarantees**:
+  - Dedicated UI Fix Test Suite `test_phase8_step4_4_transfer_tracking_ui_fix.ts`: **15/15 test groups (100% assertions passed)** covering:
+    - BATCH warehouse availability segregation
+    - Missing allocation rejection
+    - Multi-batch quantity validation
+    - Draft creation with tracking persistence in notes
+    - Draft reopening and tracking recovery
+    - Updating draft tracking via `updateWarehouseTransferTracking`
+    - Transfer confirmation using saved draft tracking
+    - Atomic location stock update & global stock invariant preservation
+    - Transfer reversal restoring lots and serials to original warehouse
+    - SERIAL count validation and immediate confirmation (`confirmImmediately: true`)
+    - Duplicate line item prevention
+    - NONE-mode standard product compatibility
+    - Stock adjustments with BATCH tracking (Increase new/existing, Decrease)
+    - Stock adjustments with explicit SERIAL numbers (no silent generation)
+    - Active database zero-mutation verification
+  - All existing regression suites passing:
+    - `test_phase8_step4_4.ts` (**27/27 passed**)
+    - `test_phase8_step4_4_product_ui_fix.ts` (**22/22 passed**)
+    - `test_phase8_step4_4_warehouse_discrepancy_fix.ts` (**31/31 passed**)
+    - `test_phase8_step4_3.ts` (**All tests passed**)
+    - `test_phase8_step4_2.ts` (**91/91 passed**)
+  - TypeScript Compilation (`npx tsc --noEmit`): **0 errors**.
+  - Next.js Production Build (`npm run build`): **All 61 routes compiled with 0 errors**.
+  - Active Database Safety (`prisma/dev.db`): Baseline & Final SHA256 verified byte-for-byte identical (`b0359c14c53d9b81a9789edf61c8886f0162786bca1d4defc247ac4dbfb6e639`). Zero live mutations executed.
+
+##### Step 4.5: Operational Closure & Verification Checklist (Complete)
+- **Implementation Status**: All functional layers across Steps 8.1, 8.2, 8.3, 8.4.1, 8.4.2, 8.4.3, 8.4.4, Discrepancy Fix, and UI Fix are complete and automated regression suites pass on isolated clones.
+- **Previous User-Led Manual Verifications (Recorded & Preserved)**:
+  - [x] Serial warehouse transfer UI: verified interactive serial selection and confirmation.
+  - [x] Batch warehouse transfer UI: verified interactive batch quantity allocation and balance display.
+  - [x] Invoice A00045 fulfillment: re-fulfilled with serials `SER-TEST-001`, `SER-TEST-002`, `SER-TEST-003`.
+  - [x] Test dataset serial states: verified 3 dispatched serials, 2 available serials, 2 damaged serials.
+  - [x] Audit trail inspection: confirmed `RECEIVE -> DISPATCH -> REVERSAL` sequence in Traceability Drawer.
+- **Operational Closure Verifications (Executed & Fully Passed)**:
+  - [x] **Operational Check 1 — Sales Return with RESTOCK Disposition**: Verified on isolated clone of active dataset. Returning fulfilled unit with `RESTOCK` disposition atomically transitioned serial status from `Dispatched` to `Available` in `TestWH`, incremented location warehouse stock by +1, incremented global stock by +1, and appended audit-compliant `RETURN_RESTOCK` event in `InventoryTrackingEvent`.
+  - [x] **Operational Check 2 — Sales Return with DISCARD Disposition**: Verified on isolated clone of active dataset. Returning unit with `DISCARD` disposition transitioned serial status from `Dispatched` to `Damaged`, strictly preserved saleable warehouse and global inventory (zero phantom units), and appended audit-compliant `RETURN_DISCARD` event in `InventoryTrackingEvent`.
+  - [x] **Operational Check 3 — Warehouse Stock Adjustment Workflow**: Verified positive batch adjustment (+2 Box to `LOT-TEST-001`), negative batch adjustment (-1 Box), crash-safe reversal cleanly compensating stock, and serial adjustment registering new serial `SER-OPTEST-999` as `Available` and retiring it to `Damaged`. Invariant `SUM(WarehouseStock) == Product.stockQuantity` verified with 0 variance across all products.
+  - [x] **Operational Check 4 — Final Backup & Restore Validation**: Created pre-test backup (`refrens_pre_test_20261126_233820`) and final backup (`refrens_final_phase8_20261126_235123`) outside project directory. Tested full restore in isolated `/tmp/` location: verified all essential project files, database integrity (`PRAGMA integrity_check: ok`), foreign keys (`PRAGMA foreign_key_check: []`), and table records. Active database `prisma/dev.db` verified 100% byte-for-byte identical (SHA256: `1d04cb4f2fdf3ecc50503dbeecd98e3164b282915eb6c8417d3dde7f2a306140`). Zero mutations executed.
+
+---
+
+### Phase 9 — Recurring Invoice Automation & Scheduled Email Delivery (Complete)
+**Goal**: Implement an enterprise-grade recurring invoice lifecycle with automated invoice generation, scheduled recurrence processing, vector PDF attachment generation, and configurable email dispatch with retry and delivery logging.
+
+#### 1. Architectural Foundation & Recurrence Data Models
+- [x] **Step 9.1: Recurrence Data Models & Prisma Schema Extension**:
+  - Implemented 4 core models in `prisma/schema.prisma` with zero disruption to existing entities:
+    - `RecurringInvoice`: Comprehensive recurring profile model linking `Business` and `Client`:
+      - Recurrence frequencies: `DAILY`, `WEEKLY`, `BIWEEKLY`, `MONTHLY`, `QUARTERLY`, `SEMIANNUAL`, `ANNUAL`, `CUSTOM`.
+      - Interval multiplier, anchor day preservation, start/end dates, max occurrences limit, and cumulative occurrences counter.
+      - Next run date (`nextRunDate`), last run date (`lastRunDate`), and multi-worker lease lock (`lockExpiresAt`).
+      - Profile statuses: `Active`, `Paused`, `Completed`, `Cancelled`.
+      - Auto-send email delivery configuration (`autoSendEmail`, `recipientEmail`, `emailSubject`, `emailBody`).
+      - Financial defaults: currency, discount type, discount value, payment terms (`paymentDueDays`), default notes, terms, and PO number.
+    - `RecurringInvoiceItem`: Relational line item snapshots with `productId`, unit validation, tax rates, rates, and amounts.
+    - `RecurringInvoiceOccurrence`: Transactional execution log with compound unique constraint on `idempotencyKey` (`rec_${recurringInvoiceId}_${YYYY-MM-DD}`) preventing duplicate invoices.
+    - `EmailDeliveryRecord`: Pluggable email delivery audit log with unique `idempotencyKey`, provider tracking, delivery timestamps, attempt counts, and error tracking.
+  - Added back-relations to `Business`, `Client`, `Invoice`, and `Product`.
+
+#### 2. Invoice Generation & Calculation Engine Integration
+- [x] **Step 9.2: Idempotent Invoice Generation Engine (`src/lib/recurring-invoices.ts`)**:
+  - Full reuse of established financial computation engine (`calculateInvoiceTotals`, `validateQuantityForUnit`, `round2`) preserving exact tax and discount hierarchies.
+  - Automatic collision-free invoice number generation (`generateNextInvoiceNumber`) conforming to business prefix conventions.
+  - Atomic transaction guarantees: invoice generation, line item creation, occurrence log status update, and next run date calculation wrapped in `prisma.$transaction`.
+  - Strict idempotency: re-running identical occurrence date detects existing `SUCCESS` occurrence and returns existing invoice without duplicate creation.
+  - Payment terms due date calculation: dynamically derives `dueDate` from occurrence date + `paymentDueDays`.
+  - Profile auto-completion: automatically transitions profile to `Completed` when `maxOccurrences` or `endDate` is reached.
+
+#### 3. Scheduling & Job Execution Architecture
+- [x] **Step 9.3: Reliable Scheduling & Execution Pipeline**:
+  - Implemented `calculateNextOccurrenceDate` with month-end clamping (Jan 31 -> Feb 28/29 -> Mar 31) and leap-year safety without date drift.
+  - Multi-worker lease locking: `lockExpiresAt` 5-minute lease mechanism prevents concurrent workers from executing the same profile.
+  - Batch processor `processDueRecurringInvoices`: queries active profiles where `nextRunDate <= now`, handles catch-up policies, acquires leases, generates invoices, and invokes email delivery.
+  - API processing endpoint: `GET` / `POST` `/api/recurring-invoices/process` supporting query params (`dryRun`, `now`, `profileId`).
+  - Implemented `previewUpcomingOccurrences` for live calendar projection.
+
+#### 4. Scheduled Email Delivery & Provider Abstraction
+- [x] **Step 9.4: Email Dispatch Engine & Provider Integration (`src/lib/email-service.ts`)**:
+  - Pluggable `EmailProvider` interface:
+    - Default `MockEmailProvider`: in-memory tracking and zero external network calls for safe local and test execution.
+    - Built-in extension points for SMTP and transactional email APIs.
+  - High-fidelity jsPDF invoice attachment: compiles vector PDF in memory via `generateInvoicePDF` and attaches it as `Invoice_{invoiceNumber}.pdf`.
+  - Delivery safeguards:
+    - Opt-in sending: emails dispatched only when `autoSendEmail === true`.
+    - Audit records: creates `EmailDeliveryRecord` with `PENDING`, `MOCK_SENT`, `SENT`, or `FAILED` states.
+    - Independent failure boundary: email delivery failures never roll back generated invoices.
+    - Manual delivery & retry: `sendInvoiceEmail` and `retryEmailDelivery` APIs.
+  - API routes: `GET` / `POST` `/api/email` for delivery log inspection and manual retry.
+
+#### 5. Management UI & User Experience
+- [x] **Step 9.5: Refrens-Inspired Recurring Invoices Management Hub (`/invoices/recurring`)**:
+  - Dedicated Recurring Invoices directory accessible from sidebar navigation and direct quick-button on `/invoices`:
+    - Summary KPI metric cards: Active Profiles, Total Monthly Recurring Revenue (MRR), Generated Invoices Count, Email Deliveries.
+    - Profile directory table: Profile Name, Client, Frequency, Amount, Next Generation Date, Status badge, Quick Actions.
+    - "Process Due Now" manual execution button with live feedback.
+  - Create / Edit Recurring Profile Slide-Over Drawer:
+    - Client selector with autofill of email and currency.
+    - Recurrence schedule builder: Frequency selector, custom interval, start date, optional end date, max occurrences.
+    - Live 5-Occurrence Calendar Preview Box displaying exact future run dates.
+    - Dynamic line items editor reusing catalog autocomplete, tax rates, unit validation, and instant financial totals summary.
+    - Email delivery options: "Send Invoice by Email Automatically" toggle, recipient email override, subject and body templates.
+  - Profile Detail Drawer:
+    - Complete profile metadata, schedule parameters, and live status toggle (Pause / Resume / Cancel / Generate Next Now).
+    - Occurrence History table linking directly to generated invoices with execution status badges.
+    - Linked email deliveries with status badges.
+  - Email Audit Log Drawer:
+    - Centralized delivery log viewer showing recipient, subject, status, provider, attempts, and instant "Retry" action.
+
+#### 6. Quality Assurance & Regression Verification
+- [x] **Step 9.6: Comprehensive Test Suite & Operational QA**:
+  - Created isolated automated test suite `test_phase9_recurring_invoices.ts` (8/8 test groups passed):
+    - Group 1: Calendar arithmetic, leap year safety, and month-end clamping.
+    - Group 2: Profile creation & financial totals calculation reuse.
+    - Group 3: Occurrence generation & transactional idempotency.
+    - Group 4: Occurrence limits & auto-transition to `Completed`.
+    - Group 5: Multi-worker lease locking & batch processing.
+    - Group 6: Email delivery dispatch, PDF attachment, audit logs, and retry.
+    - Group 7: Profile updates, status transitions, recalculations, and detail queries.
+    - Group 8: Active database baseline safety verification.
+  - Re-verified all existing regression suites:
+    - `test_phase8_step4_4_warehouse_discrepancy_fix.ts` (31/31 assertions passed).
+    - `test_phase8_step4_4_product_ui_fix.ts` (22/22 assertions passed).
+    - `test_phase8_step4_3_invoice_lifecycle_fix.ts` (24/24 assertions passed).
+  - TypeScript type checking: `npx tsc --noEmit` passed with 0 errors.
+  - Production build: `npm run build` passed with all 65 routes compiled cleanly.
+  - Active database safety: `prisma/dev.db` baseline SHA-256 (`1d04cb4f2fdf3ecc50503dbeecd98e3164b282915eb6c8417d3dde7f2a306140`) verified 100% untouched.
 
 ---
 
 ## 3. Future Enhancements & Scope Considerations
 
-- Recurring invoice automation and scheduled email delivery.
-- Advanced multi-tax compound rules (e.g., Canadian GST + PST).
+- Phase 10: Advanced multi-tax compound rules (e.g., Canadian GST + PST, cascading state taxes).
+- Native webhook dispatch for third-party billing notification systems (Slack, Zapier).
+- Customer portal self-service for recurring subscription management.
