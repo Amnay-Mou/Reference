@@ -1,0 +1,14 @@
+# Gmail SMTP configuration (server-side only, never expose to the browser)
+GMAIL_USER=mouamnay09@gmail.com
+GMAIL_APP_PASSWORD=zdrxporbcyjvltup
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+
+# Sender display
+EMAIL_FROM_NAME="My App"
+EMAIL_FROM_ADDRESS=mouamnay09@gmail.com
+
+# Where contact-form / notification emails should be delivered
+EMAIL_TO=mouamnay09@gmail.com

@@ -6,3 +6,9 @@ node_modules/
 *.db-journal
 *.tsbuildinfo
 public/uploads/
+.env
+.env*.local
+node_modules/
+.next/
+*.db
+*.db-journal
