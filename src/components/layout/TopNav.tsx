@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   Bell,
@@ -12,6 +13,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Shield,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -20,8 +22,35 @@ interface TopNavProps {
 }
 
 export function TopNav({ onToggleSidebar }: TopNavProps) {
+  const router = useRouter();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [currentUser, setCurrentUser] = useState<{
+    name: string;
+    email: string;
+    role: string;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data.user) {
+          setCurrentUser(data.user);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleLogout = async () => {
+    setAccountMenuOpen(false);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
+  };
 
   // Keyboard shortcut listener for Ctrl+K / Cmd+K
   useEffect(() => {
@@ -135,10 +164,14 @@ export function TopNav({ onToggleSidebar }: TopNavProps) {
                 />
                 <div className="absolute right-0 mt-2 w-64 rounded-lg bg-white text-text-primary shadow-dropdown border border-border-neutral py-2 z-50">
                   <div className="px-4 py-2 border-b border-border-light">
-                    <p className="text-xs text-text-muted">Signed in workspace</p>
-                    <p className="text-sm font-semibold text-text-primary truncate">Amnay all</p>
+                    <p className="text-xs text-text-muted">
+                      {currentUser ? currentUser.email : "Signed in workspace"}
+                    </p>
+                    <p className="text-sm font-semibold text-text-primary truncate">
+                      {currentUser ? currentUser.name : "Amnay all"}
+                    </p>
                     <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium bg-surface-subtle text-text-secondary rounded border border-border-light">
-                      Basic Plan
+                      {currentUser ? currentUser.role : "Basic Plan"}
                     </span>
                   </div>
 
@@ -176,6 +209,14 @@ export function TopNav({ onToggleSidebar }: TopNavProps) {
                       <span>Reference Refrens</span>
                       <ExternalLink className="w-3 h-3" />
                     </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center justify-between px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors font-medium"
+                    >
+                      <span>Sign Out</span>
+                      <LogOut className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               </>

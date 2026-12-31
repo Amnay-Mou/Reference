@@ -4,10 +4,14 @@ import {
   getCreditNoteRefundEligibility,
   createCustomerRefund,
 } from "@/lib/refunds";
+import { requireApiAuth } from "@/lib/api-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const auth = await requireApiAuth(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -85,6 +89,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireApiAuth(req, { csrf: true });
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
     const { creditNoteId, amount, refundDate, paymentMethod, reference, notes } = body;

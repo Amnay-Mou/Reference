@@ -4,8 +4,12 @@ import {
   fulfillInvoice,
   reverseFulfillment,
 } from "@/lib/fulfillment";
+import { requireApiAuth } from "@/lib/api-auth";
 
 export async function GET(req: NextRequest) {
+  const auth = await requireApiAuth(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const invoiceId = searchParams.get("invoiceId");
@@ -38,6 +42,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireApiAuth(req, { csrf: true });
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
     const { invoiceId, action, reason, warehouseId, lineItemTracking, allowExpired } = body;

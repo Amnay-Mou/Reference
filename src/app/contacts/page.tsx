@@ -1,5 +1,9 @@
 import React from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { SESSION_COOKIE_NAME } from "@/lib/session-cookie";
 import { Users, Plus, Download, Search, Mail, Phone, Building } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -9,6 +13,13 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function ContactsPage() {
+  const cookieStore = await cookies();
+  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const user = await getCurrentUser(rawToken);
+  if (!user) {
+    redirect("/login?next=%2Fcontacts");
+  }
+
   const clients = await prisma.client.findMany({
     orderBy: { createdAt: "desc" },
   });

@@ -856,7 +856,26 @@ export async function restoreWorkspace(
   // Execute database mutation inside an atomic Prisma transaction
   await db.$transaction(async (tx: any) => {
     if (mode === "replace") {
+      // Snapshot auth memberships & active session business links before Business deleteMany
+      const snapshottedMemberships: Array<{ userId: string; role: string }> = tx.businessMembership
+        ? await tx.businessMembership.findMany({
+            select: { userId: true, role: true },
+          })
+        : [];
+      const snapshottedSessionIds: string[] = tx.session
+        ? (
+            await tx.session.findMany({
+              where: { activeBusinessId: { not: null } },
+              select: { id: true },
+            })
+          ).map((s: { id: string }) => s.id)
+        : [];
+
       // Delete in strict reverse dependency order to avoid foreign key violations
+      if (tx.emailDeliveryRecord) await tx.emailDeliveryRecord.deleteMany({});
+      if (tx.recurringInvoiceOccurrence) await tx.recurringInvoiceOccurrence.deleteMany({});
+      if (tx.recurringInvoiceItem) await tx.recurringInvoiceItem.deleteMany({});
+      if (tx.recurringInvoice) await tx.recurringInvoice.deleteMany({});
       if (tx.inventoryTrackingEvent) await tx.inventoryTrackingEvent.deleteMany({});
       if (tx.inventorySerial) await tx.inventorySerial.deleteMany({});
       if (tx.warehouseBatchStock) await tx.warehouseBatchStock.deleteMany({});
@@ -890,7 +909,7 @@ export async function restoreWorkspace(
 
       // 1. Restore Business
       if (business) {
-        await tx.business.create({
+        const restoredBusiness = await tx.business.create({
           data: {
             id: business.id,
             name: business.name || "Amnay all",
@@ -914,6 +933,28 @@ export async function restoreWorkspace(
             updatedAt: business.updatedAt ? new Date(business.updatedAt) : new Date(),
           },
         });
+
+        // Reconnect preserved memberships and active sessions to restored Business
+        if (tx.businessMembership && snapshottedMemberships.length > 0) {
+          const seenUsers = new Set<string>();
+          for (const m of snapshottedMemberships) {
+            if (seenUsers.has(m.userId)) continue;
+            seenUsers.add(m.userId);
+            await tx.businessMembership.create({
+              data: {
+                userId: m.userId,
+                businessId: restoredBusiness.id,
+                role: m.role,
+              },
+            });
+          }
+        }
+        if (tx.session && snapshottedSessionIds.length > 0) {
+          await tx.session.updateMany({
+            where: { id: { in: snapshottedSessionIds } },
+            data: { activeBusinessId: restoredBusiness.id },
+          });
+        }
       }
 
       // 2. Restore Clients

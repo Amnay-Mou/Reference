@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
+import { requireApiAuth } from "@/lib/api-auth";
 
 export async function POST(req: NextRequest) {
+  const auth = await requireApiAuth(req, { csrf: true });
+  if (!auth.ok) return auth.response;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
@@ -94,7 +98,10 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  const auth = await requireApiAuth(req, { csrf: true });
+  if (!auth.ok) return auth.response;
+
   try {
     const business = await prisma.business.findFirst();
     if (business) {

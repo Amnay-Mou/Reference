@@ -11,6 +11,7 @@ import {
   processDueRecurringInvoices,
   type RecurrenceFrequency,
 } from "@/lib/recurring-invoices";
+import { requireApiAuth } from "@/lib/api-auth";
 
 async function getBusinessId(): Promise<string | null> {
   const business = await prisma.business.findFirst();
@@ -18,6 +19,9 @@ async function getBusinessId(): Promise<string | null> {
 }
 
 export async function GET(req: NextRequest) {
+  const auth = await requireApiAuth(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const businessId = await getBusinessId();
     if (!businessId) {
@@ -87,6 +91,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireApiAuth(req, { csrf: true });
+  if (!auth.ok) return auth.response;
+
   try {
     const businessId = await getBusinessId();
     if (!businessId) {
@@ -117,6 +124,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  const auth = await requireApiAuth(req, { csrf: true });
+  if (!auth.ok) return auth.response;
+
   try {
     const businessId = await getBusinessId();
     if (!businessId) {

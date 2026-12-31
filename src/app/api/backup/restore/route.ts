@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateBackup, restoreWorkspace } from "@/lib/backup-service";
+import { requireApiAuth } from "@/lib/api-auth";
 
 export async function POST(req: NextRequest) {
+  const auth = await requireApiAuth(req, { csrf: true });
+  if (!auth.ok) return auth.response;
+
   try {
     const contentType = req.headers.get("content-type") || "";
     let backupData: any = null;

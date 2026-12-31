@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { usePathname } from "next/navigation";
 import { TopNav } from "./TopNav";
 import { Sidebar } from "./Sidebar";
 import { cn } from "@/lib/utils";
@@ -10,8 +11,13 @@ interface AppShellProps {
 }
 
 export function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  if (pathname === "/login" || pathname.startsWith("/login/")) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="min-h-screen bg-surface-canvas flex flex-col font-sans text-text-primary antialiased">

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateModuleCSV } from "@/lib/backup-service";
+import { requireApiAuth } from "@/lib/api-auth";
 
 export async function GET(req: NextRequest) {
+  const auth = await requireApiAuth(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const moduleName = searchParams.get("module");

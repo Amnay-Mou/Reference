@@ -1,5 +1,9 @@
 import React from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { SESSION_COOKIE_NAME } from "@/lib/session-cookie";
 import {
   FileText,
   DollarSign,
@@ -22,6 +26,13 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
+  const cookieStore = await cookies();
+  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const user = await getCurrentUser(rawToken);
+  if (!user) {
+    redirect("/login");
+  }
+
   // Query real data from SQLite
   let business = await prisma.business.findFirst();
   if (!business) {

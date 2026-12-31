@@ -1,5 +1,5 @@
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -49,6 +49,8 @@ model Business {
   inventorySerials          InventorySerial[]
   inventoryTrackingEvents   InventoryTrackingEvent[]
   recurringInvoices         RecurringInvoice[]
+  sessions                  Session[]
+  memberships               BusinessMembership[]
 }
 
 model Client {
@@ -790,4 +792,67 @@ model EmailDeliveryRecord {
   idempotencyKey     String            @unique
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("MEMBER")  // Global role: ADMIN | MEMBER
+  status       String    @default("Active")  // Active | Disabled
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions     Session[]
+  memberships  BusinessMembership[]
+}
+
+model Session {
+  id               String    @id @default(cuid())
+  tokenHash        String    @unique
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeBusinessId String?
+  activeBusiness   Business? @relation(fields: [activeBusinessId], references: [id], onDelete: SetNull)
+  ipAddress        String?
+  userAgent        String?
+  createdAt        DateTime  @default(now())
+  lastSeenAt       DateTime  @default(now())
+  idleExpiresAt    DateTime
+  expiresAt        DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model BusinessMembership {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  role       String   // Business role: OWNER | ADMIN | STAFF | VIEWER (explicitly required)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, businessId])
+  @@index([businessId])
+}
+
+model LoginAttemptReservation {
+  id                String   @id @default(cuid())
+  ipKey             String   // "ip:<addr>"
+  ipEmailKey        String   // "ip_email:<addr>:<normalizedEmail>"
+  state             String   @default("RESERVED") // RESERVED | VERIFYING | FAILED
+  processInstanceId String?  // Per-process crypto.randomUUID() generated at startup
+  createdAt         DateTime @default(now())
+  expiresAt         DateTime // Short queue TTL while RESERVED (30s); 15m window when FAILED
+  updatedAt         DateTime @updatedAt
+
+  @@index([ipKey, state, expiresAt])
+  @@index([ipEmailKey, state, expiresAt])
+  @@index([state, processInstanceId])
+  @@index([expiresAt])
 }

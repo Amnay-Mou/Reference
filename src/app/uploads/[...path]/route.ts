@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readFile, stat } from "fs/promises";
 import path from "path";
+import { requireApiAuth } from "@/lib/api-auth";
 
 // MIME types dictionary for static file serving
 const MIME_TYPES: Record<string, string> = {
@@ -18,6 +19,9 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
+  const auth = await requireApiAuth(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const { path: pathSegments } = await context.params;
 

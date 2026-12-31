@@ -3,8 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { generateInvoicePDF } from "@/lib/pdf-generator";
 import { readFile } from "fs/promises";
 import path from "path";
+import { requireApiAuth } from "@/lib/api-auth";
 
 export async function GET(req: NextRequest) {
+  const auth = await requireApiAuth(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
